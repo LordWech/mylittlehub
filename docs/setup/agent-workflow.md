@@ -1,6 +1,29 @@
 # Agent Workflow
 
+## Planning Comes First
+
+Use the Planning Council before implementation when the work starts from:
+
+- a rough idea
+- an old project
+- a screenshot or sketch
+- a product direction
+- a feature request without detailed acceptance criteria
+
+Planning agents produce approval-ready documents. Builder agents should not
+start coding until the founder approves the plan or package.
+
 ## Default Roles
+
+Planning Council:
+
+- Product Strategist
+- UX Product Designer
+- Technical Architect
+- Security And Privacy Reviewer
+- Market And Research Analyst
+- Implementation Planner
+- Contrarian Reviewer
 
 Claude Builder:
 
@@ -49,4 +72,3 @@ gh pr merge <number> --merge --match-head-commit <reviewed-sha>
 ```
 
 Avoid `--delete-branch` while Multica worktrees still own the feature branch.
-
