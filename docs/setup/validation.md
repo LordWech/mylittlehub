@@ -1,0 +1,51 @@
+# Validation Checklist
+
+Run this checklist after setting up a new computer or workspace.
+
+## Machine Prerequisites
+
+- Git installed.
+- GitHub CLI installed and authenticated.
+- Node.js and npm installed.
+- Docker installed if Multica needs Docker.
+- Multica opens locally.
+- Claude and Codex can access their runtimes.
+
+## GitHub App
+
+- Active GitHub App installed on target repository.
+- Webhook URL is stable.
+- Pull request and Check suite events are enabled.
+- Repository permissions include Metadata, Pull requests, Contents, Checks, and
+  Commit statuses.
+- Installed app accepted the latest permission changes.
+
+## Multica
+
+- `GITHUB_APP_SLUG` present.
+- `GITHUB_WEBHOOK_SECRET` present.
+- `GITHUB_APP_ID` present.
+- `GITHUB_APP_PRIVATE_KEY` present.
+- Backend restarted after env changes.
+- Workspace mapped to installation ID.
+
+## Repository
+
+- CI workflow exists before first agent PR.
+- Package/spec files are committed.
+- Agent operating rules are committed.
+- `.env` and private keys are ignored.
+
+## End-To-End Proof
+
+The setup is ready when a tiny disposable issue proves:
+
+- builder opens PR
+- PR appears on Multica issue
+- CI check appears on GitHub and Multica
+- reviewer rejects one real blocker
+- builder fixes and returns same branch
+- reviewer approves exact head
+- release engineer merges exact reviewed SHA
+- issue ends as `done`
+
