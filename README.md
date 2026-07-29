@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.1.0`
+`v0.2.0`
 
 ## Start Here
 
@@ -30,12 +30,19 @@ installers. Every account-changing or credential step is intentionally explicit.
    - [Multica Setup](docs/setup/multica.md)
 4. Validate the setup:
    - [Validation Checklist](docs/setup/validation.md)
+5. Plan a product before build:
+   - [Planning Council](docs/planning/planning-council.md)
+   - [Idea To Product Plan](docs/planning/idea-to-product-plan.md)
+   - [Old Project Audit](docs/planning/old-project-audit.md)
+6. Review future improvements in [Roadmap](ROADMAP.md).
 
 ## Default Agent Model
 
 - Claude Builder: frontend/UI build packages.
 - Codex Reviewer: review, tests, security, backend, and release gates.
 - Codex Release Engineer: final exact-head verification and merge.
+- Planning Council: product, design, technical, security, research, and
+  contrarian agents that turn ideas into approved build plans.
 
 The builder must not review its own work.
 
@@ -53,10 +60,25 @@ docs/
     multica.md
     validation.md
     agent-workflow.md
+  planning/
+    planning-council.md
+    deliberation-protocol.md
+    idea-to-product-plan.md
+    old-project-audit.md
+  templates/
+    planning/
+      PROJECT-PLAN.md
+      PRODUCT-BRIEF.md
+      RESEARCH-NOTES.md
+      FEATURE-SPEC.md
+      SECURITY-RISK-REVIEW.md
+      TECHNICAL-ARCHITECTURE.md
+      IMPLEMENTATION-ROADMAP.md
+      APPROVAL-DECISION.md
 scripts/
   check-prereqs.sh
   check-prereqs.ps1
 VERSION
 CHANGELOG.md
+ROADMAP.md
 ```
-

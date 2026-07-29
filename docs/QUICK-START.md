@@ -23,9 +23,27 @@ projects.
 5. Create a Multica workspace.
 6. Map the workspace to the GitHub App installation.
 7. Create agents and assign separate runtimes.
-8. Create a small validation repository.
-9. Open a test issue from a written package.
-10. Confirm PR link, CI checks, review routing, screenshots, and release closeout.
+8. Use the Planning Council to turn ideas into approved product documents.
+9. Create build packages only after planning approval.
+10. Create a small validation repository.
+11. Open a test issue from a written package.
+12. Confirm PR link, CI checks, review routing, screenshots, and release closeout.
+
+## Planning Before Build
+
+Use [Planning Council](planning/planning-council.md) before agents write code.
+
+The planning phase accepts:
+
+- rough founder ideas
+- screenshots or sketches
+- old repositories
+- competitor links
+- notes and documents
+- product problems that need exploration
+
+The output should be an approved product plan and implementation roadmap. Only
+then should builder agents receive implementation packages.
 
 ## Success Criteria
 
@@ -53,4 +71,3 @@ Windows PowerShell:
 ```powershell
 .\scripts\check-prereqs.ps1
 ```
-
