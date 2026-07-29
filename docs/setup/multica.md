@@ -41,11 +41,23 @@ Recommended:
 
 ## Agent Strategy
 
-Create separate agents/runtimes for:
+Use a stable roster in the main agency workspace. See
+[Sam Local Agent Roster](agent-roster.md) for the full recommended names,
+routing rules, and baseline skill assignments.
 
-- Claude Builder
-- Codex Reviewer
-- Codex Release Engineer
+Minimum implementation agents:
 
-The same runtime must not review its own work.
+- `Sam Local Agency Controller`
+- `Claude Frontend Builder`
+- `Codex Backend Engineer`
+- `Codex Implementation Reviewer`
+- `Claude Principal Reviewer`
+- `Codex QA Automation Engineer`
+- `Codex Release Engineer`
 
+Planning Council agents should also exist in the same workspace so every new
+project can start from an idea and produce approval-ready product documents.
+
+The same runtime must not review its own work. Frontend/UI work defaults to
+Claude build and Codex review; Codex-authored backend or automation work routes
+to Claude review.

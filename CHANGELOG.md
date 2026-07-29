@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.1 - 2026-07-30
+
+- Added the standard Sam Local agent roster.
+- Documented role-based routing: Claude frontend/UI build, Codex review,
+  Codex backend/security/automation, and Claude review for Codex-authored work.
+- Documented baseline governance skills and role-specific skill assignments.
+
 ## v0.2.0 - 2026-07-30
 
 - Added Planning Council workflow for turning ideas into implementation-ready

@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.2.0`
+`v0.2.1`
 
 ## Start Here
 
@@ -28,6 +28,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 3. Configure GitHub and Multica:
    - [GitHub App Setup](docs/setup/github-app.md)
    - [Multica Setup](docs/setup/multica.md)
+   - [Sam Local Agent Roster](docs/setup/agent-roster.md)
 4. Validate the setup:
    - [Validation Checklist](docs/setup/validation.md)
 5. Plan a product before build:
@@ -38,8 +39,11 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Default Agent Model
 
-- Claude Builder: frontend/UI build packages.
-- Codex Reviewer: review, tests, security, backend, and release gates.
+- Claude Frontend Builder: frontend/UI build packages.
+- Codex Implementation Reviewer: review, tests, security, and evidence for
+  Claude-authored work.
+- Codex Backend Engineer: backend, security, automation, and infrastructure
+  build packages.
 - Codex Release Engineer: final exact-head verification and merge.
 - Planning Council: product, design, technical, security, research, and
   contrarian agents that turn ideas into approved build plans.
@@ -58,6 +62,7 @@ docs/
   setup/
     github-app.md
     multica.md
+    agent-roster.md
     validation.md
     agent-workflow.md
   planning/

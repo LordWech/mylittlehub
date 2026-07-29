@@ -17,23 +17,23 @@ start coding until the founder approves the plan or package.
 
 Planning Council:
 
-- Product Strategist
-- UX Product Designer
-- Technical Architect
-- Security And Privacy Reviewer
-- Market And Research Analyst
-- Implementation Planner
-- Contrarian Reviewer
+- Claude Product Strategist
+- Claude UX Researcher
+- Claude Market Research Analyst
+- Codex Technical Architect
+- Codex Security & Privacy Reviewer
+- Claude Contrarian Reviewer
+- Codex Implementation Planner
 
-Claude Builder:
+Claude Frontend Builder:
 
 - reads package files
-- implements scoped work
+- implements scoped frontend/UI work
 - opens draft PRs
 - attaches evidence and screenshots
-- assigns to Codex Reviewer
+- assigns to Codex Implementation Reviewer
 
-Codex Reviewer:
+Codex Implementation Reviewer:
 
 - reviews exact PR head SHA
 - reruns gates
@@ -72,3 +72,6 @@ gh pr merge <number> --merge --match-head-commit <reviewed-sha>
 ```
 
 Avoid `--delete-branch` while Multica worktrees still own the feature branch.
+
+For the complete role roster and skill mapping, see
+[Sam Local Agent Roster](agent-roster.md).
