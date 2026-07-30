@@ -32,6 +32,8 @@ projects.
     [Director Control Center](director/README.md).
 
 For a complete fresh-machine path, use the [runbook](RUNBOOK.md).
+For a release-style new-computer baseline, use the
+[Fresh Machine Release Guide](setup/fresh-machine-release.md).
 
 ## Planning Before Build
 
@@ -94,4 +96,10 @@ Windows PowerShell:
 
 ```powershell
 .\scripts\check-prereqs.ps1
+```
+
+Temporary clone proof:
+
+```bash
+npm run verify:clean
 ```

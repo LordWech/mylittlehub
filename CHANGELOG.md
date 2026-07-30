@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.12 - 2026-07-30
+
+- Added a fresh-machine release guide for Mac, Linux, and Windows setup
+  baselines.
+- Added `npm run verify:clean` to clone the repo into a temporary folder and
+  verify the setup from a clean checkout.
+- Linked the clean-checkout proof into the runbook, quick start, README, and
+  release discipline checklist.
+
 ## v0.3.11 - 2026-07-30
 
 - Added the tiny PR/webhook drill to the runbook.

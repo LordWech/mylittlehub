@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.3.11`
+`v0.3.12`
 
 ## Start Here
 
@@ -30,6 +30,7 @@ installers. Every account-changing or credential step is intentionally explicit.
    - [GitHub App Setup](docs/setup/github-app.md)
    - [Multica Setup](docs/setup/multica.md)
    - [Sam Local Agent Roster](docs/setup/agent-roster.md)
+   - [Fresh Machine Release Guide](docs/setup/fresh-machine-release.md)
 5. Validate the setup:
    - [Validation Checklist](docs/setup/validation.md)
 6. Plan a product before build:
@@ -60,6 +61,12 @@ For read-only GitHub/Multica readiness checks:
 
 ```bash
 npm run verify:external
+```
+
+For a temporary clone proof:
+
+```bash
+npm run verify:clean
 ```
 
 ## Default Agent Model
