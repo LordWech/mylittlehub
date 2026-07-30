@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.14 - 2026-07-30
+
+- Rebuilt the Director Control Center visual concept from Claude's Mission
+  Control direction.
+- Replaced the previous light long-scroll dashboard feel with a dark cockpit,
+  top command navigation, and fixed work-zone grid.
+- Kept the same fixture-backed information, DOM hooks, and read-only behavior
+  while refreshing screenshot evidence.
+
 ## v0.3.13 - 2026-07-30
 
 - Redesigned the Director Control Center UI with Claude Frontend Builder using
