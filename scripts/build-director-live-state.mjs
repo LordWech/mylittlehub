@@ -5,6 +5,7 @@ const defaultWorkspaceId = "db783501-c652-4939-a1b2-ac9af1dea4ca";
 const defaultProjectId = "811114ab-276d-43cb-a091-8ef053d9921a";
 const defaultRepository = "LordWech/mylittlehub";
 const defaultRepositoryUrl = "https://github.com/LordWech/mylittlehub";
+const defaultDetailedIssueLimit = 8;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
@@ -22,16 +23,20 @@ export function buildDirectorState(options = {}) {
   const repository = options.repository || process.env.DIRECTOR_GITHUB_REPOSITORY || defaultRepository;
   const repositoryUrl = options.repositoryUrl || process.env.DIRECTOR_REPOSITORY_URL || `https://github.com/${repository}`;
   const now = options.now || new Date().toISOString();
+  const detailedIssueLimit = Number(options.detailedIssueLimit || process.env.DIRECTOR_LIVE_ISSUE_DETAIL_LIMIT || defaultDetailedIssueLimit);
 
   const projects = readMulticaJson(["project", "list", "--workspace-id", workspaceId, "--output", "json"]);
   const agents = readMulticaJson(["agent", "list", "--workspace-id", workspaceId, "--output", "json"]);
-  const issues = readBestEffort(() => readMulticaJson(["issue", "list", "--project", projectId, "--limit", "50", "--output", "json"]), []);
-  const pullRequests = readBestEffort(() => readGhJson(["pr", "list", "--repo", repository, "--state", "all", "--limit", "25", "--json", "number,title,state,url,headRefName,headRefOid,updatedAt,mergedAt,statusCheckRollup"]), []);
+  const issues = readBestEffort(() => readMulticaJson(["--workspace-id", workspaceId, "issue", "list", "--project", projectId, "--limit", "50", "--output", "json"]), []);
+  const issueDetails = readIssueDetails({ issues, workspaceId, limit: detailedIssueLimit });
+  const pullRequests = readBestEffort(() => readGhJson(["pr", "list", "--repo", repository, "--state", "all", "--limit", "25", "--json", "number,title,state,url,headRefName,headRefOid,updatedAt,mergedAt,statusCheckRollup,reviews"]), []);
 
   return buildDirectorStateFromPayloads({
     projects,
     agents,
     issues,
+    issueComments: issueDetails.comments,
+    issueRuns: issueDetails.runs,
     pullRequests,
     workspaceId,
     projectId,
@@ -48,10 +53,13 @@ export function buildDirectorStateFromPayloads(input) {
   const multicaProjects = asList(input.projects, ["projects"]);
   const multicaAgents = asList(input.agents, ["agents"]);
   const multicaIssues = asList(input.issues, ["issues"]);
+  const issueComments = input.issueComments || {};
+  const issueRuns = input.issueRuns || {};
   const pullRequests = asList(input.pullRequests, ["pullRequests"]);
 
   const agents = normaliseAgents(multicaAgents);
   const requiredAgents = ensureRequiredAgents(agents);
+  const agentIdByExternalId = buildAgentIdByExternalId(multicaAgents);
   const projects = normaliseProjects(multicaProjects, {
     workspaceId,
     preferredProjectId,
@@ -71,9 +79,31 @@ export function buildDirectorStateFromPayloads(input) {
     packages: allPackages,
     pullRequests,
     issues: multicaIssues,
+    issueComments,
+    issueRuns,
+    agents: requiredAgents,
+    agentIdByExternalId,
     now
   });
-  const blockers = buildBlockers(primaryProject, allPackages, multicaIssues, now);
+  const exactHeadApprovals = buildExactHeadApprovals({
+    project: primaryProject,
+    packages: allPackages,
+    pullRequests,
+    commentsByIssue: issueComments,
+    agents: requiredAgents,
+    agentIdByExternalId,
+    now
+  });
+  const blockers = buildBlockers(primaryProject, allPackages, multicaIssues, pullRequests, issueRuns, now);
+  const terminalStatusReconciliations = buildTerminalStatusReconciliations({
+    project: primaryProject,
+    packages: allPackages,
+    issues: multicaIssues,
+    runsByIssue: issueRuns,
+    agents: requiredAgents,
+    agentIdByExternalId,
+    now
+  });
 
   return {
     schemaVersion: "dcc.v1",
@@ -84,9 +114,21 @@ export function buildDirectorStateFromPayloads(input) {
     evidence,
     decisions: [],
     blockers,
-    exactHeadApprovals: [],
-    terminalStatusReconciliations: []
+    exactHeadApprovals,
+    terminalStatusReconciliations
   };
+}
+
+function readIssueDetails({ issues, workspaceId, limit }) {
+  const comments = {};
+  const runs = {};
+  for (const issue of asList(issues, ["issues"]).slice(0, Math.max(0, limit))) {
+    const ref = issueRef(issue);
+    if (!ref) continue;
+    comments[ref] = readBestEffort(() => readMulticaJson(["--workspace-id", workspaceId, "issue", "comment", "list", ref, "--recent", "20", "--output", "json"]), []);
+    runs[ref] = readBestEffort(() => readMulticaJson(["--workspace-id", workspaceId, "issue", "runs", ref, "--output", "json"]), []);
+  }
+  return { comments, runs };
 }
 
 function readMulticaJson(args) {
@@ -108,7 +150,19 @@ function runJson(command, args) {
     throw new Error(`${command} ${args.slice(0, 2).join(" ")} failed: ${details}`);
   }
 
-  return JSON.parse(result.stdout || "[]");
+  return parseJsonOutput(result.stdout || "[]");
+}
+
+function parseJsonOutput(output) {
+  const text = output.trim();
+  if (!text) return [];
+  try {
+    return JSON.parse(text);
+  } catch {
+    const jsonStart = text.search(/[\[{]/);
+    if (jsonStart === -1) throw new Error("command output did not contain JSON");
+    return JSON.parse(text.slice(jsonStart));
+  }
 }
 
 function readBestEffort(reader, fallback) {
@@ -186,6 +240,14 @@ function ensureRequiredAgents(agents) {
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function buildAgentIdByExternalId(multicaAgents) {
+  const map = new Map();
+  for (const agent of multicaAgents) {
+    if (agent.id && agent.name) map.set(agent.id, agentId(agent.name));
+  }
+  return map;
+}
+
 function normaliseProjects(multicaProjects, options) {
   const records = multicaProjects.length
     ? multicaProjects
@@ -233,7 +295,7 @@ function normalisePackages(issues, options) {
   });
 }
 
-function buildEvidence({ project, packages, pullRequests, issues, now }) {
+function buildEvidence({ project, packages, pullRequests, issues, issueComments, issueRuns, agents, agentIdByExternalId, now }) {
   const evidence = [];
   for (const pullRequest of pullRequests) {
     const pkg = findPackageForPullRequest(packages, pullRequest) || packages[0];
@@ -258,6 +320,17 @@ function buildEvidence({ project, packages, pullRequests, issues, now }) {
         createdAt: isoOrNow(check.completedAt || check.startedAt || pullRequest.updatedAt, now)
       });
     }
+    if (pullRequest.mergedAt) {
+      evidence.push({
+        id: evidenceId(`release-pr-${pullRequest.number}`),
+        projectId: project.id,
+        packageId: pkg.id,
+        type: "release",
+        source: { system: "github", ref: pullRequest.url },
+        summary: `PR #${pullRequest.number} merged into the repository.`,
+        createdAt: isoOrNow(pullRequest.mergedAt, now)
+      });
+    }
   }
 
   for (const issue of issues) {
@@ -272,13 +345,65 @@ function buildEvidence({ project, packages, pullRequests, issues, now }) {
       summary: `${pkg.multicaIssueId} is ${issue.status || "tracked"} in Multica.`,
       createdAt: isoOrNow(issue.updated_at || issue.created_at, now)
     });
+    for (const comment of issueRelatedList(issueComments, issue).slice(0, 6)) {
+      evidence.push({
+        id: evidenceId(`comment-${comment.id || issueRef(issue)}-${comment.created_at || ""}`),
+        projectId: project.id,
+        packageId: pkg.id,
+        type: evidenceTypeForComment(comment),
+        source: { system: "multica", ref: `${pkg.multicaIssueId}#comment-${shortId(comment.id)}` },
+        summary: summariseComment(comment),
+        createdAt: isoOrNow(comment.created_at || comment.updated_at, now)
+      });
+    }
+    for (const run of issueRelatedList(issueRuns, issue).slice(0, 4)) {
+      evidence.push({
+        id: evidenceId(`run-${run.id || issueRef(issue)}`),
+        projectId: project.id,
+        packageId: pkg.id,
+        type: evidenceTypeForRun(run),
+        source: { system: "multica", ref: `${pkg.multicaIssueId}#run-${shortId(run.id)}` },
+        summary: summariseRun(run, agents, agentIdByExternalId),
+        createdAt: isoOrNow(run.completed_at || run.started_at || run.created_at, now)
+      });
+    }
   }
 
   return uniqueById(evidence);
 }
 
-function buildBlockers(project, packages, issues, now) {
-  return issues
+function buildExactHeadApprovals({ project, packages, pullRequests, commentsByIssue, agents, agentIdByExternalId, now }) {
+  const approvals = [];
+  for (const pkg of packages) {
+    const pullRequest = pullRequests.find((candidate) => candidate.url === pkg.pullRequestUrl || findPackageForPullRequest([pkg], candidate));
+    for (const comment of issueRelatedList(commentsByIssue, { identifier: pkg.multicaIssueId })) {
+      const content = stringValue(comment.content, "");
+      const head = approvedHeadFromComment(content);
+      if (!head || !isApprovalComment(content)) continue;
+      if (pullRequest?.headRefOid && head !== pullRequest.headRefOid.toLowerCase()) continue;
+      const reviewerRuntime = runtimeFromReviewComment(content) || runtimeForExternalAuthor(comment.author_id, agents, agentIdByExternalId);
+      const reviewerAgent = agentForExternalAuthor(comment.author_id, agents, agentIdByExternalId)
+        || chooseAgent(agents, (agent) => agent.canReview && agent.runtime === reviewerRuntime)
+        || chooseAgent(agents, (agent) => agent.canReview)
+        || agents[0];
+      approvals.push({
+        id: `approval:${pkg.id.replace(/^package:/, "")}:${head.slice(0, 12)}`,
+        projectId: project.id,
+        packageId: pkg.id,
+        pullRequestUrl: pullRequestUrlFromComment(content) || pkg.pullRequestUrl || project.repositoryUrl,
+        approvedHeadSha: head,
+        reviewerAgentId: reviewerAgent.id,
+        reviewerRuntime: reviewerRuntime || reviewerAgent.runtime || "other",
+        approvedAt: isoOrNow(comment.created_at || comment.updated_at, now),
+        externalEvidenceId: evidenceId(`comment-${comment.id || pkg.multicaIssueId}-${comment.created_at || ""}`)
+      });
+    }
+  }
+  return uniqueById(approvals);
+}
+
+function buildBlockers(project, packages, issues, pullRequests, runsByIssue, now) {
+  const blockers = issues
     .filter((issue) => stringValue(issue.status, "").toLowerCase() === "blocked")
     .map((issue, index) => {
       const pkg = packages.find((candidate) => candidate.multicaIssueId === stringValue(issue.identifier || issue.number || issue.id, "")) || packages[0];
@@ -290,6 +415,58 @@ function buildBlockers(project, packages, issues, now) {
         reason: stringValue(issue.title, "Blocked Multica issue"),
         requiresFounderDecision: false,
         createdAt: isoOrNow(issue.updated_at || issue.created_at, now)
+      };
+    });
+  for (const pullRequest of pullRequests) {
+    const failedCheck = (pullRequest.statusCheckRollup || []).find((check) => ["FAILURE", "CANCELLED", "TIMED_OUT"].includes(stringValue(check.conclusion, "").toUpperCase()));
+    if (!failedCheck) continue;
+    const pkg = findPackageForPullRequest(packages, pullRequest) || packages[0];
+    blockers.push({
+      id: blockerId(`ci-${pullRequest.number}-${failedCheck.name || failedCheck.workflowName || "check"}`),
+      projectId: project.id,
+      packageId: pkg.id,
+      severity: "high",
+      reason: `${failedCheck.workflowName || "CI"} / ${failedCheck.name || "check"} is ${failedCheck.conclusion}.`,
+      requiresFounderDecision: false,
+      createdAt: isoOrNow(failedCheck.completedAt || failedCheck.startedAt || pullRequest.updatedAt, now)
+    });
+  }
+  for (const issue of issues) {
+    const failedRun = issueRelatedList(runsByIssue, issue).find((run) => run.error || stringValue(run.status, "").toLowerCase() === "failed");
+    if (!failedRun) continue;
+    const pkg = packages.find((candidate) => candidate.multicaIssueId === stringValue(issue.identifier || issue.number || issue.id, "")) || packages[0];
+    blockers.push({
+      id: blockerId(`run-${failedRun.id || issueRef(issue)}`),
+      projectId: project.id,
+      packageId: pkg.id,
+      severity: "high",
+      reason: truncate(stringValue(failedRun.error || failedRun.result?.output, "Multica agent run failed."), 180),
+      requiresFounderDecision: false,
+      createdAt: isoOrNow(failedRun.completed_at || failedRun.started_at || failedRun.created_at, now)
+    });
+  }
+  return uniqueById(blockers);
+}
+
+function buildTerminalStatusReconciliations({ project, packages, issues, runsByIssue, agents, agentIdByExternalId, now }) {
+  return issues
+    .filter((issue) => stringValue(issue.status, "").toLowerCase() === "done")
+    .map((issue) => {
+      const pkg = packages.find((candidate) => candidate.multicaIssueId === stringValue(issue.identifier || issue.number || issue.id, "")) || packages[0];
+      const completedRun = issueRelatedList(runsByIssue, issue).find((run) => stringValue(run.status, "").toLowerCase() === "completed");
+      const reconciler = agentForExternalAuthor(completedRun?.agent_id, agents, agentIdByExternalId)
+        || chooseAgent(agents, (agent) => agent.canRelease)
+        || chooseAgent(agents, (agent) => agent.canReview)
+        || agents[0];
+      return {
+        id: `reconcile:${pkg.id.replace(/^package:/, "")}`,
+        projectId: project.id,
+        issueId: stringValue(issue.identifier || issue.number || issue.id, pkg.multicaIssueId),
+        fromStatus: "in_review",
+        toStatus: "done",
+        reason: completedRun ? truncate(stringValue(completedRun.result?.output, "Completed agent run recorded."), 180) : "Multica issue is in done status.",
+        reconciledBy: reconciler.id,
+        reconciledAt: isoOrNow(issue.updated_at || completedRun?.completed_at || now, now)
       };
     });
 }
@@ -413,6 +590,71 @@ function urlFromMetadata(metadata) {
   return typeof value === "string" && /^https?:\/\//.test(value) ? value : null;
 }
 
+function issueRef(issue) {
+  return stringValue(issue.identifier || (issue.number ? `SAM-${issue.number}` : "") || issue.id, "");
+}
+
+function issueRelatedList(map, issue) {
+  if (!map || typeof map !== "object") return [];
+  for (const key of [issueRef(issue), stringValue(issue.id, ""), stringValue(issue.identifier, ""), issue.number ? `SAM-${issue.number}` : ""]) {
+    if (key && Array.isArray(map[key])) return map[key];
+  }
+  return [];
+}
+
+function evidenceTypeForComment(comment) {
+  const content = stringValue(comment.content, "").toLowerCase();
+  if (content.includes("review") || content.includes("approved") || content.includes("required changes")) return "review";
+  if (content.includes("founder") || content.includes("decision")) return "founder_decision";
+  return "multica_comment";
+}
+
+function evidenceTypeForRun(run) {
+  const output = stringValue(run.result?.output, "").toLowerCase();
+  if (output.includes("review complete") || output.includes("approved")) return "review";
+  return "local_command";
+}
+
+function summariseComment(comment) {
+  const author = comment.author_type === "agent" ? "Agent" : "Member";
+  return `${author} comment: ${truncate(firstLine(comment.content), 180)}`;
+}
+
+function summariseRun(run, agents, agentIdByExternalId) {
+  const agent = agentForExternalAuthor(run.agent_id, agents, agentIdByExternalId);
+  const output = truncate(firstLine(run.result?.output || run.error || run.kind || "Agent run recorded."), 170);
+  return `${agent?.name || "Agent"} run ${stringValue(run.status, "unknown")}: ${output}`;
+}
+
+function approvedHeadFromComment(content) {
+  const fullHead = content.match(/\b([a-f0-9]{40})\b/i);
+  return fullHead ? fullHead[1].toLowerCase() : null;
+}
+
+function isApprovalComment(content) {
+  return /decision\W+\**approved\**|approved at head|latest head approval/i.test(content);
+}
+
+function runtimeFromReviewComment(content) {
+  if (/reviewer runtime[^|\n]*\|\s*claude/i.test(content) || /reviewer runtime\W+claude/i.test(content)) return "claude";
+  if (/reviewer runtime[^|\n]*\|\s*(codex|openai)/i.test(content) || /reviewer runtime\W+(codex|openai)/i.test(content)) return "codex";
+  return null;
+}
+
+function pullRequestUrlFromComment(content) {
+  const match = content.match(/https:\/\/github\.com\/[^\s)]+\/pull\/\d+/i);
+  return match ? match[0] : null;
+}
+
+function runtimeForExternalAuthor(authorId, agents, agentIdByExternalId) {
+  return agentForExternalAuthor(authorId, agents, agentIdByExternalId)?.runtime || "other";
+}
+
+function agentForExternalAuthor(authorId, agents, agentIdByExternalId) {
+  const mappedId = agentIdByExternalId.get(authorId);
+  return mappedId ? agents.find((agent) => agent.id === mappedId) : null;
+}
+
 function acceptanceCriteriaForIssue(issue) {
   const description = stringValue(issue.description, "").trim();
   if (!description) return [`Complete ${stringValue(issue.title, "the package")} with reviewable evidence.`];
@@ -426,6 +668,19 @@ function stringValue(value, fallback) {
 
 function includesLoose(value, search) {
   return stringValue(value, "").toLowerCase().includes(stringValue(search, "").toLowerCase());
+}
+
+function firstLine(value) {
+  return stringValue(value, "").split(/\r?\n/).map((line) => line.trim()).find(Boolean) || "No content.";
+}
+
+function truncate(value, maxLength) {
+  const text = stringValue(value, "No content.");
+  return text.length > maxLength ? `${text.slice(0, maxLength - 3)}...` : text;
+}
+
+function shortId(value) {
+  return stringValue(value, "unknown").slice(0, 8);
 }
 
 function isoOrNow(value, now) {

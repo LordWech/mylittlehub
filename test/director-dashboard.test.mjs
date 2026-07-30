@@ -11,6 +11,8 @@ const css = fs.readFileSync(path.join(root, "app/director-dashboard/styles.css")
 test("dashboard avoids external mutations and keeps fixture fallback", () => {
   assert.match(app, /sample-project-state\.json/);
   assert.match(app, /\/api\/director-state/);
+  assert.match(app, /location\.search/);
+  assert.match(app, /\?live=1/);
   assert.doesNotMatch(app, /\bPOST\b|\bPUT\b|\bPATCH\b|\bDELETE\b/);
   assert.doesNotMatch(app, /fetch\([^)]*method/i);
 });

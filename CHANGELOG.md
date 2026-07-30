@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.17 - 2026-07-30
+
+- Connected the Director dashboard live preview to Multica issue comments and
+  agent run history.
+- Added exact-head approval extraction from Multica review comments and ignored
+  stale approvals that no longer match the current PR head.
+- Added live terminal-status reconciliation and failed CI/run blocker mapping.
+- Allowed `/?live=1` to request live read-only state from the browser while
+  keeping fixture fallback available.
+
 ## v0.3.16 - 2026-07-30
 
 - Simplified the Director dashboard first screen into a calm daily brief.

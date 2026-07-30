@@ -67,7 +67,8 @@ async function loadDashboard() {
 
 async function loadDirectorState() {
   try {
-    const response = await fetch(liveStateUrl);
+    const liveRequested = new URLSearchParams(location.search).get("live") === "1";
+    const response = await fetch(liveRequested ? `${liveStateUrl}?live=1` : liveStateUrl);
     if (!response.ok) {
       throw new Error(`Director state request failed with ${response.status}`);
     }
