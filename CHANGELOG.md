@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.8 - 2026-07-30
+
+- Added `npm run verify:external` for read-only GitHub and Multica readiness
+  checks.
+- Documented the external verification step in the README, Quick Start, and
+  runbook.
+- Added a GitHub Actions verification workflow for contract and test gates.
+
 ## v0.3.7 - 2026-07-30
 
 - Added a new-machine runbook for fresh clone setup, verification, dashboard

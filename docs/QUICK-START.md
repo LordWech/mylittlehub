@@ -78,6 +78,12 @@ Repo checkout:
 npm run verify
 ```
 
+External readiness:
+
+```bash
+npm run verify:external
+```
+
 macOS/Linux:
 
 ```bash

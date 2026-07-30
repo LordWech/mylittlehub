@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.3.7`
+`v0.3.8`
 
 ## Start Here
 
@@ -54,6 +54,12 @@ For visual evidence:
 
 ```bash
 npm run capture:director
+```
+
+For read-only GitHub/Multica readiness checks:
+
+```bash
+npm run verify:external
 ```
 
 ## Default Agent Model
@@ -107,6 +113,8 @@ docs/
       IMPLEMENTATION-ROADMAP.md
       APPROVAL-DECISION.md
 scripts/
+  verify-local-setup.mjs
+  verify-external-readiness.mjs
   validate-director-contracts.mjs
   serve-director-dashboard.mjs
   capture-director-dashboard.mjs
@@ -125,6 +133,9 @@ fixtures/
 test/
   director-contracts.test.mjs
   director-dashboard.test.mjs
+.github/
+  workflows/
+    verify.yml
 VERSION
 CHANGELOG.md
 ROADMAP.md

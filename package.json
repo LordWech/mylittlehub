@@ -1,6 +1,6 @@
 {
   "name": "mylittlehub",
-  "version": "0.3.7",
+  "version": "0.3.8",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "capture:director": "node scripts/capture-director-dashboard.mjs",
     "test": "node --test",
     "validate:contracts": "node scripts/validate-director-contracts.mjs",
-    "verify": "node scripts/verify-local-setup.mjs"
+    "verify": "node scripts/verify-local-setup.mjs",
+    "verify:external": "node scripts/verify-external-readiness.mjs"
   }
 }

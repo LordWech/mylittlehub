@@ -55,7 +55,17 @@ Multica, CI, deployment, or cloud accounts.
    npm run verify
    ```
 
-5. Preview the Director Control Center:
+5. Check external readiness without changing accounts:
+
+   ```bash
+   npm run verify:external
+   ```
+
+   This checks GitHub CLI authentication, repository visibility, GitHub App
+   installation visibility, GitHub Actions workflow visibility, required
+   Multica environment key presence, and the configured Multica URL.
+
+6. Preview the Director Control Center:
 
    ```bash
    npm run dev:director
@@ -63,7 +73,7 @@ Multica, CI, deployment, or cloud accounts.
 
    Open `http://127.0.0.1:4173/`.
 
-6. Capture visual evidence when Chrome or Chromium is installed:
+7. Capture visual evidence when Chrome or Chromium is installed:
 
    ```bash
    npm run capture:director
@@ -81,6 +91,9 @@ verify-local-setup: ready
 
 It checks that required files exist, versions agree, the Director Control
 Center fixture satisfies the schema, and the Node test suite passes.
+
+GitHub Actions also runs the contract validation and Node test suite on pushes
+to `main` and pull requests.
 
 ## External Setup Checklist
 
@@ -141,6 +154,7 @@ Before publishing a new mylittlehub version:
 
 ```bash
 npm run verify
+npm run verify:external
 npm run capture:director
 git diff --check
 ```

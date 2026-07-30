@@ -25,9 +25,11 @@ test("new-user runbook is discoverable and runnable", () => {
   assert.match(readme, /docs\/RUNBOOK\.md/);
   assert.match(quickStart, /RUNBOOK\.md/);
   assert.equal(packageJson.scripts.verify, "node scripts/verify-local-setup.mjs");
+  assert.equal(packageJson.scripts["verify:external"], "node scripts/verify-external-readiness.mjs");
 
   for (const command of [
     "npm run verify",
+    "npm run verify:external",
     "npm run dev:director",
     "npm run capture:director",
     "./scripts/check-prereqs.sh",
