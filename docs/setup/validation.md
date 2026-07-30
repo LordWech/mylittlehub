@@ -45,6 +45,11 @@ The setup is ready when a tiny disposable issue proves:
 - builder opens PR
 - PR appears on Multica issue
 - CI check appears on GitHub and Multica
+- if GitHub check/webhook evidence is green but Multica shows `checks_total: 0`,
+  record it as a PR snapshot hydration defect and do not treat the setup as
+  fully ready
+- workspace-to-installation mapping uses the active GitHub App installation;
+  stale mappings can link PRs while preventing check hydration
 - reviewer rejects one real blocker
 - builder fixes and returns same branch
 - reviewer approves exact head

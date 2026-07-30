@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.3.10`
+`v0.3.11`
 
 ## Start Here
 

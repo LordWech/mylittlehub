@@ -125,6 +125,21 @@ For a new agency test, start with one disposable project:
 
 The system is not ready for a real project until this full drill works.
 
+## Tiny PR/Webhook Drill
+
+Use this drill after GitHub, CI, Multica, and the GitHub App are configured.
+
+1. Create a tiny documentation-only branch.
+2. Open a draft PR.
+3. Confirm GitHub Actions starts and reports a check result.
+4. Confirm the PR or webhook event appears in Multica.
+5. Confirm the Multica issue/project links to the PR or records the incoming
+   event.
+6. Close or merge the PR only after the event path is proven.
+
+This drill proves the control plane before assigning real implementation work
+to agents.
+
 ## Troubleshooting
 
 If `gh auth status` fails, run `gh auth login` and choose the GitHub account
@@ -140,10 +155,33 @@ enabled, and the Multica workspace is mapped to the correct installation ID.
 If CI checks do not appear, confirm the repository has a workflow file and the
 GitHub App has Checks and Commit statuses permissions.
 
+If a PR is linked to a Multica issue but shows `checks_total: 0`, compare three
+pieces of evidence before proceeding:
+
+- GitHub PR check rollup shows a completed check.
+- GitHub App webhook delivery for `check_suite/completed` returned `202`.
+- The `check_suite` delivery payload includes the PR number and head SHA.
+
+If all three are true, treat the gap as a Multica PR snapshot hydration problem,
+not as a GitHub Actions problem.
+
+If Multica backend logs show `github installation token: unexpected status 404`,
+check for a stale workspace-to-installation mapping. A workspace can keep an old
+GitHub App installation ID after a new app or installation is added. Reconnect
+the workspace to the active GitHub App installation, then rerun the PR check so
+GitHub sends a fresh `check_suite` event.
+
 If GitHub Actions creates a failed run with no step logs, inspect the run
 annotation. GitHub may block jobs before runner startup when account payments
 have failed or the account spending limit needs to be increased. That is an
 account/billing issue, not a repository test failure.
+
+Keep local env and GitHub App manifest files owner-only:
+
+```bash
+chmod 600 ~/.multica/server/.env
+chmod 600 ~/.multica/github-app-*-result.json
+```
 
 If agents accept each other's reviews without critique, stop the project and
 fix the package instructions. A review must contain evidence, objections where
