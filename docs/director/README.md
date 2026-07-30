@@ -87,6 +87,24 @@ npm run capture:director
 This writes programme, Operator Lane, Idea Inbox, Evidence, and Guardrails screenshots to
 `evidence/director-dashboard/`.
 
+## Live Read-Only Preview
+
+By default the dashboard uses the committed fixture so every fresh clone works.
+To preview live read-only state from Multica and GitHub:
+
+```bash
+DIRECTOR_LIVE_READONLY=1 \
+DIRECTOR_MULTICA_WORKSPACE_ID=db783501-c652-4939-a1b2-ac9af1dea4ca \
+DIRECTOR_MULTICA_PROJECT_ID=811114ab-276d-43cb-a091-8ef053d9921a \
+DIRECTOR_GITHUB_REPOSITORY=LordWech/mylittlehub \
+npm run dev:director
+```
+
+The server exposes `GET /api/director-state`. It only runs read commands:
+Multica project, agent, and issue lists plus GitHub PR list. If any live read is
+unavailable, the endpoint returns the fixture and marks the response as fixture
+fallback with `x-director-state-source`.
+
 ## Guardrail Automation
 
 `DCC-006` adds local guardrail checks before work can advance. It can flag:

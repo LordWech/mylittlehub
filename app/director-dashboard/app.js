@@ -1,3 +1,4 @@
+const liveStateUrl = "/api/director-state";
 const fixtureUrl = "../../fixtures/director/sample-project-state.json";
 const draftKey = "mylittlehub.director.ideaDraft";
 const operatorThreadKey = "mylittlehub.director.operatorThread";
@@ -53,21 +54,38 @@ loadDashboard();
 
 async function loadDashboard() {
   try {
-    const response = await fetch(fixtureUrl);
-    if (!response.ok) {
-      throw new Error(`Fixture request failed with ${response.status}`);
-    }
-
-    const state = await response.json();
-    renderDashboard(state);
+    const { state, source } = await loadDirectorState();
+    renderDashboard(state, source);
   } catch (error) {
     renderError(error);
   }
 }
 
-function renderDashboard(state) {
+async function loadDirectorState() {
+  try {
+    const response = await fetch(liveStateUrl);
+    if (!response.ok) {
+      throw new Error(`Director state request failed with ${response.status}`);
+    }
+    return {
+      state: await response.json(),
+      source: response.headers.get("x-director-state-source") || "local"
+    };
+  } catch {
+    const response = await fetch(fixtureUrl);
+    if (!response.ok) {
+      throw new Error(`Fixture request failed with ${response.status}`);
+    }
+    return {
+      state: await response.json(),
+      source: "fixture"
+    };
+  }
+}
+
+function renderDashboard(state, source = "fixture") {
   dashboardState = state;
-  els.fixtureStatus.textContent = "Fixture loaded";
+  els.fixtureStatus.textContent = stateSourceLabel(source);
   els.statusDot.classList.add("ready");
   els.operatorSummary.textContent = state.projects[0]?.nextSafeAction ?? "No safe action available.";
 
@@ -88,6 +106,12 @@ function renderDashboard(state) {
   setupOperatorLane(state);
   setupIdeaLauncher(state);
   applyFocusMode();
+}
+
+function stateSourceLabel(source) {
+  if (source === "live-readonly") return "Live read-only";
+  if (source === "fixture-fallback") return "Fixture fallback";
+  return "Fixture loaded";
 }
 
 function renderProjects(projects) {

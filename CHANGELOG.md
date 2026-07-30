@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.15 - 2026-07-30
+
+- Added an opt-in live read-only Director state adapter for Multica and GitHub.
+- Added `/api/director-state` to the local dashboard server with fixture
+  fallback when live systems are unavailable.
+- Documented live dashboard preview settings for fresh-machine setup.
+
 ## v0.3.14 - 2026-07-30
 
 - Rebuilt the Director Control Center visual concept from Claude's Mission

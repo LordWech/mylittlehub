@@ -16,6 +16,7 @@ const requiredFiles = [
   "schemas/director-control-center.schema.json",
   "fixtures/director/sample-project-state.json",
   "scripts/validate-director-contracts.mjs",
+  "scripts/build-director-live-state.mjs",
   "scripts/serve-director-dashboard.mjs",
   "scripts/capture-director-dashboard.mjs",
   "scripts/verify-clean-checkout.mjs"
