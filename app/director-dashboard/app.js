@@ -8,6 +8,9 @@ const els = {
   fixtureStatus: document.querySelector("#fixture-status"),
   statusDot: document.querySelector(".status-dot"),
   operatorSummary: document.querySelector("#operator-summary"),
+  briefStatus: document.querySelector("#brief-status"),
+  briefAction: document.querySelector("#brief-action"),
+  briefRisk: document.querySelector("#brief-risk"),
   metrics: {
     projects: document.querySelector("#metric-projects"),
     packages: document.querySelector("#metric-packages"),
@@ -42,6 +45,7 @@ const els = {
   emptyTemplate: document.querySelector("#empty-state-template")
 };
 
+const validPages = new Set(["today", "operator", "work", "guardrails", "ideas", "evidence", "decisions"]);
 let dashboardState = null;
 let currentPlanningPackage = null;
 let operatorThread = [];
@@ -98,6 +102,7 @@ function renderDashboard(state, source = "fixture") {
   renderPackages(state.packages, state);
   allEvidence = [...state.evidence, ...buildScreenshotEvidence(state.projects[0], state.packages[0])];
   allDecisions = [...state.decisions];
+  renderBrief(state);
   setupEvidenceGallery(state.projects, state.packages);
   setupDecisionRegister();
   renderGuardrails(state);
@@ -105,7 +110,27 @@ function renderDashboard(state, source = "fixture") {
   renderDecisions(allDecisions);
   setupOperatorLane(state);
   setupIdeaLauncher(state);
+  setupPageNavigation();
   applyFocusMode();
+}
+
+function renderBrief(state) {
+  const project = state.projects[0];
+  const activePackage = state.packages.find((pkg) => !["done", "release"].includes(pkg.status)) ?? state.packages[0];
+  const warnings = buildGuardrailWarnings(state);
+  const hardStops = warnings.filter((warning) => warning.blocksAutopilot);
+
+  els.briefStatus.textContent = activePackage
+    ? `${activePackage.title} is ${plainStatus(activePackage.status)}`
+    : project?.currentStage ?? "No active work package";
+  els.briefAction.textContent = project?.nextSafeAction ?? "Ask Codex for the next safe action.";
+  els.briefRisk.textContent = hardStops.length
+    ? `${hardStops.length} hard stop ${hardStops.length === 1 ? "needs" : "need"} attention`
+    : "No hard stops right now";
+}
+
+function plainStatus(status) {
+  return String(status || "tracked").replaceAll("_", " ");
 }
 
 function stateSourceLabel(source) {
@@ -464,7 +489,7 @@ function buildScreenshotEvidence(project, pkg) {
       id: "evidence:screenshot:ideas-mobile",
       source: { ...base.source, ref: "evidence/director-dashboard/ideas-mobile.png" },
       summary: "Idea Inbox mobile screenshot evidence.",
-      viewport: "390x1100"
+      viewport: "500x1100"
     }
   ];
 }
@@ -481,6 +506,43 @@ function renderError(error) {
   }
 }
 
+function setupPageNavigation() {
+  for (const link of document.querySelectorAll("[data-page-target]")) {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const page = link.dataset.pageTarget;
+      history.pushState(null, "", `#${page}`);
+      showPage(page);
+    });
+  }
+
+  window.addEventListener("hashchange", () => showPage(pageFromLocation()));
+  showPage(pageFromLocation());
+}
+
+function pageFromLocation() {
+  const focus = new URLSearchParams(location.search).get("focus");
+  if (validPages.has(focus)) return focus;
+  const hash = location.hash.replace("#", "");
+  return validPages.has(hash) ? hash : "today";
+}
+
+function showPage(page) {
+  const activePage = validPages.has(page) ? page : "today";
+  for (const section of document.querySelectorAll("[data-page]")) {
+    section.hidden = section.dataset.page !== activePage;
+  }
+  for (const link of document.querySelectorAll("[data-page-target]")) {
+    const isActive = link.dataset.pageTarget === activePage;
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+  document.body.dataset.activePage = activePage;
+}
+
 function applyFocusMode() {
   const focus = new URLSearchParams(location.search).get("focus");
   if (focus === "ideas") {
@@ -494,6 +556,9 @@ function applyFocusMode() {
   }
   if (focus === "guardrails") {
     document.body.classList.add("focus-guardrails");
+  }
+  if (validPages.has(focus)) {
+    showPage(focus);
   }
 }
 

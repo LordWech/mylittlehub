@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.3.16 - 2026-07-30
+
+- Simplified the Director dashboard first screen into a calm daily brief.
+- Replaced cockpit-style density with clearer labels, neutral colors, and
+  plain-language sections for current work, next action, and attention items.
+- Changed top navigation from long-scroll anchors into separate tabbed pages.
+- Preserved existing read-only dashboard functionality, focused views, and
+  screenshot evidence.
+
 ## v0.3.15 - 2026-07-30
 
 - Added an opt-in live read-only Director state adapter for Multica and GitHub.

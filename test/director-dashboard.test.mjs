@@ -21,6 +21,17 @@ test("dashboard exposes DCC-002 required sections", () => {
   }
 });
 
+test("dashboard navigation uses separate tab pages instead of a continuous scroll", () => {
+  for (const page of ["today", "operator", "work", "guardrails", "ideas", "evidence", "decisions"]) {
+    assert.match(html, new RegExp(`data-page-target="${page}"`));
+  }
+  assert.match(html, /data-page="today"/);
+  assert.match(html, /data-page="work"/);
+  assert.match(app, /showPage/);
+  assert.match(app, /data-page/);
+  assert.match(css, /\[data-page\]\[hidden\]/);
+});
+
 test("dashboard root preview uses absolute asset URLs", () => {
   assert.match(html, /href="\/app\/director-dashboard\/styles\.css"/);
   assert.match(html, /src="\/app\/director-dashboard\/app\.js"/);
@@ -56,6 +67,9 @@ test("evidence gallery supports screenshot metadata and focused capture", () => 
   assert.match(app, /viewport/);
   assert.match(app, /focus.*evidence/s);
   assert.match(css, /\.focus-evidence/);
+  assert.match(app, /screenshot-frame/);
+  assert.match(css, /\.screenshot-frame/);
+  assert.match(css, /max-height: 340px/);
 });
 
 test("dashboard supports DCC-006 guardrail automation", () => {
