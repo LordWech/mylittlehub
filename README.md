@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.2.3`
+`v0.3.0`
 
 ## Start Here
 
@@ -35,7 +35,11 @@ installers. Every account-changing or credential step is intentionally explicit.
    - [Planning Council](docs/planning/planning-council.md)
    - [Idea To Product Plan](docs/planning/idea-to-product-plan.md)
    - [Old Project Audit](docs/planning/old-project-audit.md)
-6. Review future improvements in [Roadmap](ROADMAP.md).
+6. Review the Director Control Center plan:
+   - [Director Control Center](docs/director/README.md)
+   - [Codex Operator Contract](docs/director/codex-operator-contract.md)
+   - [Implementation Roadmap](docs/director/implementation-roadmap.md)
+7. Review future improvements in [Roadmap](ROADMAP.md).
 
 ## Default Agent Model
 
@@ -65,6 +69,12 @@ docs/
     agent-roster.md
     validation.md
     agent-workflow.md
+  director/
+    README.md
+    product-spec.md
+    codex-operator-contract.md
+    feature-modules.md
+    implementation-roadmap.md
   planning/
     planning-council.md
     deliberation-protocol.md

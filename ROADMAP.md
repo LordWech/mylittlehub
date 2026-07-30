@@ -5,6 +5,22 @@
 These items were agreed as useful future improvements after the initial setup
 validation work.
 
+### 0. Director Control Center
+
+Build the founder-facing surface for operating the agency with Codex as the
+operator.
+
+First packages:
+
+- product/data contracts
+- read-only project dashboard
+- idea inbox and Planning Council launcher
+- Codex Operator lane
+- evidence gallery and decision register
+- guardrail automation
+
+See `docs/director/`.
+
 ### 1. One-Command Health Check
 
 Create a single command that checks:
@@ -88,4 +104,3 @@ Document fixes for:
 - PR appears in GitHub but not Multica
 - `checks_total` is `0`
 - same GitHub account cannot formally review its own PR
-

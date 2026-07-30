@@ -28,6 +28,8 @@ projects.
 10. Create a small validation repository.
 11. Open a test issue from a written package.
 12. Confirm PR link, CI checks, review routing, screenshots, and release closeout.
+13. For a founder-facing operating surface, read
+    [Director Control Center](director/README.md).
 
 ## Planning Before Build
 
@@ -44,6 +46,14 @@ The planning phase accepts:
 
 The output should be an approved product plan and implementation roadmap. Only
 then should builder agents receive implementation packages.
+
+## Director Control Center
+
+The Director Control Center is the planned founder interface for using Codex as
+an operator over Multica, GitHub, evidence, screenshots, and agent workflows.
+
+Start with [Director Control Center](director/README.md) when you want a
+dashboard/chat surface instead of controlling the agency through CLI commands.
 
 ## Success Criteria
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.0 - 2026-07-30
+
+- Added the Director Control Center product plan.
+- Added the Codex Operator contract for communicating with Multica agents
+  through a founder-facing control surface.
+- Added feature modules for programme control, package generation, evidence,
+  drift detection, decisions, screenshots, release train, and autopilot
+  guardrails.
+- Added a six-package implementation roadmap for building the control center
+  safely.
+
 ## v0.2.3 - 2026-07-30
 
 - Added terminal-status discipline for planning, audit, review, and
