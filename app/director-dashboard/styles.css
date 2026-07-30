@@ -284,18 +284,21 @@ main {
 
 .focus-operator .app-shell,
 .focus-evidence .app-shell,
+.focus-guardrails .app-shell,
 .focus-ideas .app-shell {
   grid-template-columns: 1fr;
 }
 
 .focus-operator main,
 .focus-evidence main,
+.focus-guardrails main,
 .focus-ideas main {
   overflow: hidden;
 }
 
 .focus-operator .operator-panel,
 .focus-evidence #evidence,
+.focus-guardrails #guardrails,
 .focus-ideas .idea-panel {
   width: calc(100dvw - 68px);
   max-width: calc(100dvw - 68px);
@@ -312,12 +315,23 @@ main {
 .focus-evidence main > .panel:not(#evidence),
 .focus-evidence .split-grid:has(#guardrails),
 .focus-evidence #decisions,
+.focus-guardrails .sidebar,
+.focus-guardrails .hero,
+.focus-guardrails .metrics-grid,
+.focus-guardrails main > .panel:not(#guardrails),
+.focus-guardrails #packages,
+.focus-guardrails #evidence,
+.focus-guardrails #decisions,
 .focus-ideas .sidebar,
 .focus-ideas .hero,
 .focus-ideas .metrics-grid,
 .focus-ideas main > .panel:not(.idea-panel),
 .focus-ideas .split-grid {
   display: none;
+}
+
+.focus-guardrails .split-grid {
+  grid-template-columns: 1fr;
 }
 
 .idea-form {
@@ -739,6 +753,41 @@ main {
   grid-template-columns: minmax(0, 220px);
 }
 
+.guardrail-summary {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  color: var(--muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.guardrail-card {
+  background: var(--panel-soft);
+}
+
+.guardrail-fix {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid rgba(21, 20, 17, 0.1);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 253, 250, 0.52);
+}
+
+.guardrail-fix strong {
+  color: var(--ink);
+}
+
+.guardrail-fix span {
+  color: var(--muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
 .project-list,
 .stack-list {
   display: grid;
@@ -909,6 +958,7 @@ main {
 
   .focus-operator .operator-panel,
   .focus-evidence #evidence,
+  .focus-guardrails #guardrails,
   .focus-ideas .idea-panel {
     width: 310px;
     max-width: calc(100dvw - 80px);

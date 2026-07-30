@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.6 - 2026-07-30
+
+- Implemented `DCC-006` Guardrail Automation.
+- Added computed warnings for same-runtime review, missing PR, missing CI,
+  missing screenshots, unresolved founder decisions, release approval, and
+  terminal-status reconciliation.
+- Added an autopilot gate summary that blocks autonomous advance on hard stops.
+
 ## v0.3.5 - 2026-07-30
 
 - Implemented `DCC-005` Evidence Gallery and Decision Register.

@@ -119,9 +119,9 @@ Scope:
 
 Acceptance criteria:
 
-- Guardrails are shown before release actions.
-- Warnings identify the exact issue/package and recommended fix.
-- Autopilot cannot advance through hard stop gates.
+- [x] Guardrails are shown before release actions.
+- [x] Warnings identify the exact issue/package and recommended fix.
+- [x] Autopilot cannot advance through hard stop gates.
 
 ## Recommended Build Order
 

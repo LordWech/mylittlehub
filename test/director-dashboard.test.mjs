@@ -57,6 +57,24 @@ test("evidence gallery supports screenshot metadata and focused capture", () => 
   assert.match(css, /\.focus-evidence/);
 });
 
+test("dashboard supports DCC-006 guardrail automation", () => {
+  assert.match(html, /id="guardrail-gate"/);
+  assert.match(html, /id="guardrail-summary"/);
+  assert.match(app, /buildGuardrailWarnings/);
+  assert.match(app, /same-runtime review/);
+  assert.match(app, /missing CI evidence/);
+  assert.match(app, /missing screenshot evidence/);
+  assert.match(app, /blocksAutopilot/);
+  assert.match(css, /\.focus-guardrails/);
+});
+
+test("guardrails block autopilot through hard stop gates", () => {
+  assert.match(app, /Autopilot blocked/);
+  assert.match(app, /hard stop/);
+  assert.match(app, /Founder decision is still required/);
+  assert.match(app, /Assign review to an independent runtime/);
+});
+
 test("operator lane refuses unsafe commands and records local approvals", () => {
   assert.match(app, /status: unsafe \? "refused" : "prepared"/);
   assert.match(app, /skip planning, review, approval, or release gates/);

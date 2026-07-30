@@ -16,6 +16,8 @@ const els = {
   projects: document.querySelector("#project-list"),
   packages: document.querySelector("#package-list"),
   guardrails: document.querySelector("#guardrail-list"),
+  guardrailGate: document.querySelector("#guardrail-gate"),
+  guardrailSummary: document.querySelector("#guardrail-summary"),
   evidence: document.querySelector("#evidence-list"),
   evidenceCount: document.querySelector("#evidence-count"),
   evidenceProjectFilter: document.querySelector("#evidence-project-filter"),
@@ -129,32 +131,118 @@ function renderPackages(packages, state) {
 }
 
 function renderGuardrails(state) {
-  const guardrails = [
-    ...state.blockers.map((blocker) => ({
-      title: blocker.reason,
-      status: blocker.severity,
-      body: blocker.requiresFounderDecision
-        ? "Founder decision required before work can continue."
-        : "Workflow can continue without founder decision."
-    })),
-    ...state.terminalStatusReconciliations.map((reconciliation) => ({
-      title: `Terminal status repaired for ${reconciliation.issueId}`,
-      status: "done",
-      body: reconciliation.reason
-    }))
-  ];
+  const guardrails = buildGuardrailWarnings(state);
+  const hardStops = guardrails.filter((guardrail) => guardrail.blocksAutopilot);
+
+  els.guardrailGate.textContent = hardStops.length ? "Autopilot blocked" : "Autopilot clear";
+  els.guardrailGate.className = `pill ${hardStops.length ? "blocked" : "approved"}`;
+  els.guardrailSummary.textContent = hardStops.length
+    ? `${hardStops.length} hard stop ${hardStops.length === 1 ? "gate" : "gates"} must be resolved before autonomous advance.`
+    : "No hard stop gates detected. Continue with normal review discipline.";
 
   renderList(els.guardrails, guardrails, (guardrail) => {
     const card = recordCard();
+    card.classList.add("guardrail-card");
     card.innerHTML = `
       <header>
         <h4>${escapeHtml(guardrail.title)}</h4>
-        <span class="pill ${escapeHtml(guardrail.status)}">${escapeHtml(guardrail.status)}</span>
+        <span class="pill ${escapeHtml(guardrail.severity)}">${escapeHtml(guardrail.severity)}</span>
       </header>
       <p>${escapeHtml(guardrail.body)}</p>
+      <div class="guardrail-fix">
+        <strong>${guardrail.blocksAutopilot ? "Blocks autopilot" : "Monitor"}</strong>
+        <span>${escapeHtml(guardrail.recommendedFix)}</span>
+      </div>
     `;
     return card;
   });
+}
+
+function buildGuardrailWarnings(state) {
+  const warnings = [];
+  for (const pkg of state.packages) {
+    const builder = findById(state.agents, pkg.builderAgentId);
+    const reviewer = findById(state.agents, pkg.reviewerAgentId);
+    const release = findById(state.agents, pkg.releaseAgentId);
+    const packageEvidence = allEvidence.filter((item) => item.packageId === pkg.id);
+    const approval = state.exactHeadApprovals.find((item) => item.packageId === pkg.id);
+
+    if (builder?.runtime && reviewer?.runtime && builder.runtime === reviewer.runtime) {
+      warnings.push({
+        title: `${pkg.title}: same-runtime review`,
+        severity: "critical",
+        body: `${builder.runtime} is assigned to build and review this package.`,
+        recommendedFix: "Assign review to an independent runtime before continuing.",
+        blocksAutopilot: true
+      });
+    }
+
+    if (release?.runtime && release.runtime === builder?.runtime && !approval) {
+      warnings.push({
+        title: `${pkg.title}: release needs independent approval`,
+        severity: "high",
+        body: `${release.runtime} release cannot proceed without exact-head approval evidence.`,
+        recommendedFix: "Attach current exact-head approval from the independent reviewer.",
+        blocksAutopilot: true
+      });
+    }
+
+    if (!pkg.pullRequestUrl) {
+      warnings.push({
+        title: `${pkg.title}: missing pull request`,
+        severity: "medium",
+        body: "The package has no pull request URL recorded.",
+        recommendedFix: "Create or link the PR before release review.",
+        blocksAutopilot: false
+      });
+    }
+
+    if (!packageEvidence.some((item) => item.type === "ci_check")) {
+      warnings.push({
+        title: `${pkg.title}: missing CI evidence`,
+        severity: "high",
+        body: "No CI check evidence is attached to the package.",
+        recommendedFix: "Run CI or attach check-run evidence before release.",
+        blocksAutopilot: true
+      });
+    }
+
+    if (!packageEvidence.some((item) => item.type === "screenshot")) {
+      warnings.push({
+        title: `${pkg.title}: missing screenshot evidence`,
+        severity: "medium",
+        body: "No screenshot evidence is attached to the package.",
+        recommendedFix: "Run `npm run capture:director` or attach product screenshots.",
+        blocksAutopilot: false
+      });
+    }
+  }
+
+  for (const blocker of state.blockers) {
+    warnings.push({
+      title: blocker.reason,
+      severity: blocker.severity,
+      body: blocker.requiresFounderDecision
+        ? "Founder decision is still required before work can continue."
+        : "Recorded blocker does not require founder decision.",
+      recommendedFix: blocker.requiresFounderDecision
+        ? "Resolve the founder decision in the Decision Register."
+        : "Review blocker status and update the package record.",
+      blocksAutopilot: blocker.requiresFounderDecision
+    });
+  }
+
+  for (const reconciliation of state.terminalStatusReconciliations) {
+    warnings.push({
+      title: `Terminal status repaired for ${reconciliation.issueId}`,
+      severity: "done",
+      body: reconciliation.reason,
+      recommendedFix: "No action needed unless the issue regresses.",
+      blocksAutopilot: false
+    });
+  }
+
+  return warnings;
 }
 
 function renderEvidence(evidenceItems) {
@@ -379,6 +467,9 @@ function applyFocusMode() {
   }
   if (focus === "evidence") {
     document.body.classList.add("focus-evidence");
+  }
+  if (focus === "guardrails") {
+    document.body.classList.add("focus-guardrails");
   }
 }
 

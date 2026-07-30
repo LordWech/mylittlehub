@@ -83,8 +83,23 @@ Capture visual evidence with:
 npm run capture:director
 ```
 
-This writes programme, Operator Lane, and Idea Inbox screenshots to
+This writes programme, Operator Lane, Idea Inbox, Evidence, and Guardrails screenshots to
 `evidence/director-dashboard/`.
+
+## Guardrail Automation
+
+`DCC-006` adds local guardrail checks before work can advance. It can flag:
+
+- same-runtime build/review assignments
+- missing pull requests
+- missing CI evidence
+- missing screenshot evidence
+- unresolved founder decisions
+- missing independent release approval
+- terminal-status reconciliation records
+
+Hard stop warnings block the local autopilot gate until the recommended fix is
+complete. This still does not advance Multica, GitHub, CI, or deployment.
 
 ## Evidence Gallery And Decision Register
 

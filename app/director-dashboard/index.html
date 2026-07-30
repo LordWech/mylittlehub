@@ -227,8 +227,12 @@
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Guardrails</p>
-                <h3 id="guardrails-heading">Warnings</h3>
+                <h3 id="guardrails-heading">Autopilot Safety</h3>
               </div>
+              <span class="pill blocked" id="guardrail-gate">Checking</span>
+            </div>
+            <div class="guardrail-summary" id="guardrail-summary" aria-live="polite">
+              Waiting for guardrail analysis.
             </div>
             <div id="guardrail-list" class="stack-list"></div>
           </article>
