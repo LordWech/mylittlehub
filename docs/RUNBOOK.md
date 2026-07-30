@@ -96,7 +96,23 @@ Multica, CI, deployment, or cloud accounts.
    issues, comments, run history, and GitHub PR/check/review status without
    creating or changing anything.
 
-7. Capture visual evidence when Chrome or Chromium is installed:
+7. Expose the Director dashboard through Cloudflare Tunnel when remote access is
+   needed:
+
+   ```bash
+   DIRECTOR_BASIC_AUTH=director:change-this-password \
+   DIRECTOR_LIVE_READONLY=1 \
+   DIRECTOR_MULTICA_WORKSPACE_ID=<workspace-id> \
+   DIRECTOR_MULTICA_PROJECT_ID=<project-id> \
+   DIRECTOR_GITHUB_REPOSITORY=<owner/repo> \
+   PORT=4192 \
+   npm run dev:director
+   ```
+
+   The tunnel hostname should route to `http://localhost:4192`. Keep Basic Auth
+   enabled unless Cloudflare Access is configured for the hostname.
+
+8. Capture visual evidence when Chrome or Chromium is installed:
 
    ```bash
    npm run capture:director
@@ -104,7 +120,7 @@ Multica, CI, deployment, or cloud accounts.
 
    Screenshots are written to `evidence/director-dashboard/`.
 
-8. Prove the setup from a temporary clone:
+9. Prove the setup from a temporary clone:
 
    ```bash
    npm run verify:clean

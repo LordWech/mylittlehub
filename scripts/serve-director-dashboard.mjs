@@ -2,6 +2,7 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { timingSafeEqual as nodeTimingSafeEqual } from "node:crypto";
 import { buildDirectorState } from "./build-director-live-state.mjs";
 
 const root = process.cwd();
@@ -16,6 +17,15 @@ const contentTypes = new Map([
 
 const server = http.createServer((request, response) => {
   const url = new URL(request.url || "/", `http://127.0.0.1:${port}`);
+
+  if (!isAuthorized(request)) {
+    response.writeHead(401, {
+      "content-type": "text/plain; charset=utf-8",
+      "www-authenticate": 'Basic realm="mylittlehub director"'
+    });
+    response.end("Authentication required");
+    return;
+  }
 
   if (url.pathname === "/api/director-state") {
     serveDirectorState(url, response);
@@ -77,4 +87,32 @@ function readFixtureState(error) {
     state.generatedAt = new Date().toISOString();
   }
   return state;
+}
+
+function isAuthorized(request) {
+  const configured = process.env.DIRECTOR_BASIC_AUTH;
+  if (!configured) {
+    return true;
+  }
+
+  const expected = `Basic ${Buffer.from(configured).toString("base64")}`;
+  const provided = request.headers.authorization || "";
+  return timingSafeEqual(provided, expected);
+}
+
+function timingSafeEqual(left, right) {
+  const leftBuffer = Buffer.from(left);
+  const rightBuffer = Buffer.from(right);
+  if (leftBuffer.length !== rightBuffer.length) {
+    return false;
+  }
+  return cryptoSafeEqual(leftBuffer, rightBuffer);
+}
+
+function cryptoSafeEqual(leftBuffer, rightBuffer) {
+  try {
+    return nodeTimingSafeEqual(leftBuffer, rightBuffer);
+  } catch {
+    return false;
+  }
 }
