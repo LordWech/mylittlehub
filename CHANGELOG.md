@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.2 - 2026-07-30
+
+- Implemented `DCC-002` as a read-only Director Control Center dashboard.
+- Added a local static server, dashboard screenshot capture script, and tests
+  that enforce fixture-backed read-only behavior.
+- Added desktop and mobile screenshot capture support for dashboard evidence.
+
 ## v0.3.1 - 2026-07-30
 
 - Implemented `DCC-001` Director Control Center data contracts.

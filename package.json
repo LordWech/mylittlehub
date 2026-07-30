@@ -1,9 +1,11 @@
 {
   "name": "mylittlehub",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "type": "module",
   "scripts": {
+    "dev:director": "node scripts/serve-director-dashboard.mjs",
+    "capture:director": "node scripts/capture-director-dashboard.mjs",
     "test": "node --test",
     "validate:contracts": "node scripts/validate-director-contracts.mjs"
   }

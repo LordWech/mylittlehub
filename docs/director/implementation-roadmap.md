@@ -43,10 +43,10 @@ Scope:
 
 Acceptance criteria:
 
-- Dashboard can load from static fixtures first.
-- No mutation actions exist.
-- Empty/error/loading states are defined.
-- Mobile and desktop screenshots are captured.
+- [x] Dashboard can load from static fixtures first.
+- [x] No mutation actions exist.
+- [x] Empty/error/loading states are defined.
+- [x] Mobile and desktop screenshots are captured with `npm run capture:director`.
 
 ## Package DCC-003 - Director Idea Inbox And Planning Launcher
 

@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.3.1`
+`v0.3.2`
 
 ## Start Here
 
@@ -93,8 +93,15 @@ docs/
       APPROVAL-DECISION.md
 scripts/
   validate-director-contracts.mjs
+  serve-director-dashboard.mjs
+  capture-director-dashboard.mjs
   check-prereqs.sh
   check-prereqs.ps1
+app/
+  director-dashboard/
+    index.html
+    styles.css
+    app.js
 schemas/
   director-control-center.schema.json
 fixtures/
@@ -102,6 +109,7 @@ fixtures/
     sample-project-state.json
 test/
   director-contracts.test.mjs
+  director-dashboard.test.mjs
 VERSION
 CHANGELOG.md
 ROADMAP.md

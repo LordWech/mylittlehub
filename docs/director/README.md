@@ -66,3 +66,13 @@ Deferred:
 - [Feature Modules](feature-modules.md)
 - [Data Contracts](contracts.md)
 - [Implementation Roadmap](implementation-roadmap.md)
+
+## Local Dashboard Preview
+
+Run:
+
+```bash
+npm run dev:director
+```
+
+Then open `http://127.0.0.1:4173/`.

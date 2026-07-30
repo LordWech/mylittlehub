@@ -54,3 +54,6 @@ Run:
 npm run validate:contracts
 npm test
 ```
+
+The DCC-002 read-only dashboard uses
+`fixtures/director/sample-project-state.json` as its first data source.

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>mylittlehub Director</title>
+    <link rel="stylesheet" href="/app/director-dashboard/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Director navigation">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">mlh</div>
+          <div>
+            <p class="eyebrow">mylittlehub</p>
+            <h1>Director</h1>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Dashboard sections">
+          <a href="#programme" aria-current="page">Programme</a>
+          <a href="#packages">Packages</a>
+          <a href="#evidence">Evidence</a>
+          <a href="#decisions">Decisions</a>
+          <a href="#guardrails">Guardrails</a>
+        </nav>
+
+        <div class="operator-card">
+          <p class="eyebrow">Codex Operator</p>
+          <p id="operator-summary">Loading next safe action...</p>
+        </div>
+      </aside>
+
+      <main>
+        <section class="hero" id="programme">
+          <div>
+            <p class="eyebrow">Programme Control Center</p>
+            <h2>Read-only agency state for founder oversight.</h2>
+            <p class="lede">
+              Static fixture data for DCC-002. No mutation actions are exposed in
+              this first dashboard package.
+            </p>
+          </div>
+          <div class="hero-status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="fixture-status">Loading fixture</span>
+          </div>
+        </section>
+
+        <section class="metrics-grid" aria-label="Programme summary">
+          <article class="metric-card">
+            <p>Projects</p>
+            <strong id="metric-projects">0</strong>
+          </article>
+          <article class="metric-card">
+            <p>Packages</p>
+            <strong id="metric-packages">0</strong>
+          </article>
+          <article class="metric-card">
+            <p>Blockers</p>
+            <strong id="metric-blockers">0</strong>
+          </article>
+          <article class="metric-card">
+            <p>Approvals</p>
+            <strong id="metric-approvals">0</strong>
+          </article>
+        </section>
+
+        <section class="panel" aria-labelledby="project-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Active Project</p>
+              <h3 id="project-heading">Project Status</h3>
+            </div>
+          </div>
+          <div id="project-list" class="project-list" aria-live="polite"></div>
+        </section>
+
+        <section class="split-grid">
+          <article class="panel" id="packages" aria-labelledby="packages-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Package Board</p>
+                <h3 id="packages-heading">Current Packages</h3>
+              </div>
+            </div>
+            <div id="package-list" class="stack-list"></div>
+          </article>
+
+          <article class="panel" id="guardrails" aria-labelledby="guardrails-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Guardrails</p>
+                <h3 id="guardrails-heading">Warnings</h3>
+              </div>
+            </div>
+            <div id="guardrail-list" class="stack-list"></div>
+          </article>
+        </section>
+
+        <section class="split-grid">
+          <article class="panel" id="evidence" aria-labelledby="evidence-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Evidence Gallery</p>
+                <h3 id="evidence-heading">Latest Evidence</h3>
+              </div>
+            </div>
+            <div id="evidence-list" class="stack-list"></div>
+          </article>
+
+          <article class="panel" id="decisions" aria-labelledby="decisions-heading">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">Founder Register</p>
+                <h3 id="decisions-heading">Decision Queue</h3>
+              </div>
+            </div>
+            <div id="decision-list" class="stack-list"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <template id="empty-state-template">
+      <div class="empty-state">
+        <p>No records found.</p>
+        <span>Load a fixture or connect a read-only data source.</span>
+      </div>
+    </template>
+
+    <script type="module" src="/app/director-dashboard/app.js"></script>
+  </body>
+</html>
