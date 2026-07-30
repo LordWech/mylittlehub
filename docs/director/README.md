@@ -101,9 +101,19 @@ npm run dev:director
 ```
 
 The server exposes `GET /api/director-state`. It only runs read commands:
-Multica project, agent, and issue lists plus GitHub PR list. If any live read is
-unavailable, the endpoint returns the fixture and marks the response as fixture
-fallback with `x-director-state-source`.
+Multica project, agent, issue, issue-comment, and issue-run reads plus GitHub
+PR/check/review reads. If any live read is unavailable, the endpoint returns the
+fixture and marks the response as fixture fallback with
+`x-director-state-source`.
+
+You can also start the normal server and request live mode from the browser:
+
+```bash
+npm run dev:director
+```
+
+Then open `http://127.0.0.1:4173/?live=1`. Live mode remains read-only and
+falls back to the committed fixture if Multica or GitHub is unavailable.
 
 ## Guardrail Automation
 

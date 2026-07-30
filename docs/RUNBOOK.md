@@ -86,6 +86,16 @@ Multica, CI, deployment, or cloud accounts.
    Live preview reads Multica and GitHub status only. If either system is
    unavailable, the local dashboard falls back to the committed fixture.
 
+   You can also start the normal server and request live mode from the browser:
+
+   ```bash
+   npm run dev:director
+   ```
+
+   Open `http://127.0.0.1:4173/?live=1`. This reads Multica projects, agents,
+   issues, comments, run history, and GitHub PR/check/review status without
+   creating or changing anything.
+
 7. Capture visual evidence when Chrome or Chromium is installed:
 
    ```bash
