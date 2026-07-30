@@ -10,13 +10,15 @@ const requiredFiles = [
   "README.md",
   "docs/QUICK-START.md",
   "docs/RUNBOOK.md",
+  "docs/setup/fresh-machine-release.md",
   "docs/director/README.md",
   "docs/setup/validation.md",
   "schemas/director-control-center.schema.json",
   "fixtures/director/sample-project-state.json",
   "scripts/validate-director-contracts.mjs",
   "scripts/serve-director-dashboard.mjs",
-  "scripts/capture-director-dashboard.mjs"
+  "scripts/capture-director-dashboard.mjs",
+  "scripts/verify-clean-checkout.mjs"
 ];
 
 console.log("mylittlehub local verification");

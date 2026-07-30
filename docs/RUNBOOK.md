@@ -81,6 +81,15 @@ Multica, CI, deployment, or cloud accounts.
 
    Screenshots are written to `evidence/director-dashboard/`.
 
+8. Prove the setup from a temporary clone:
+
+   ```bash
+   npm run verify:clean
+   ```
+
+   This catches missing committed files and hidden reliance on the current
+   working directory before a setup baseline is published.
+
 ## Expected Verification Output
 
 `npm run verify` should end with:
@@ -104,6 +113,7 @@ Use these guides after the local checkout is healthy:
 - [Agent Roster](setup/agent-roster.md)
 - [Agent Workflow](setup/agent-workflow.md)
 - [Validation Checklist](setup/validation.md)
+- [Fresh Machine Release Guide](setup/fresh-machine-release.md)
 
 Do external/account-changing setup explicitly. Do not hide GitHub App,
 repository permission, webhook, token, or cloud configuration changes inside an
@@ -197,6 +207,7 @@ Before publishing a new mylittlehub version:
 
 ```bash
 npm run verify
+npm run verify:clean
 npm run verify:external
 npm run capture:director
 git diff --check

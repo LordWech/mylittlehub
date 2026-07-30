@@ -1,6 +1,6 @@
 {
   "name": "mylittlehub",
-  "version": "0.3.11",
+  "version": "0.3.12",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,7 @@
     "test": "node --test",
     "validate:contracts": "node scripts/validate-director-contracts.mjs",
     "verify": "node scripts/verify-local-setup.mjs",
+    "verify:clean": "node scripts/verify-clean-checkout.mjs",
     "verify:external": "node scripts/verify-external-readiness.mjs"
   }
 }
