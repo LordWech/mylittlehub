@@ -18,13 +18,13 @@
         </div>
 
         <nav class="nav-list" aria-label="Dashboard sections">
-          <a href="#programme" aria-current="page" data-short="PG">Programme</a>
-          <a href="#operator" data-short="OP">Operator</a>
-          <a href="#ideas" data-short="ID">Ideas</a>
-          <a href="#packages" data-short="PK">Packages</a>
-          <a href="#evidence" data-short="EV">Evidence</a>
-          <a href="#decisions" data-short="DC">Decisions</a>
-          <a href="#guardrails" data-short="GR">Guardrails</a>
+          <a href="#today" aria-current="page" data-page-target="today" data-short="TD">Today</a>
+          <a href="#operator" data-page-target="operator" data-short="AK">Ask Codex</a>
+          <a href="#work" data-page-target="work" data-short="WK">Work</a>
+          <a href="#guardrails" data-page-target="guardrails" data-short="AT">Attention</a>
+          <a href="#ideas" data-page-target="ideas" data-short="ID">Ideas</a>
+          <a href="#evidence" data-page-target="evidence" data-short="PF">Proof</a>
+          <a href="#decisions" data-page-target="decisions" data-short="DC">Decisions</a>
         </nav>
 
         <div class="operator-card">
@@ -34,28 +34,43 @@
       </aside>
 
       <main>
-        <section class="hero" id="programme">
+        <section class="hero" id="programme" data-page="today">
           <div>
-            <p class="eyebrow">Programme Control Center</p>
-            <h2>Read-only agency state for founder oversight.</h2>
+            <p class="eyebrow">Today</p>
+            <h2>Here is what needs your attention.</h2>
             <p class="lede">
-              Static fixture data for DCC-002. No mutation actions are exposed in
-              this first dashboard package.
+              A simple brief of the current project state. The detailed controls
+              are still here, but you should be able to understand the situation
+              from this first screen.
             </p>
           </div>
           <div class="hero-status" aria-live="polite">
             <span class="status-dot" aria-hidden="true"></span>
             <span id="fixture-status">Loading fixture</span>
           </div>
+          <div class="brief-board" aria-label="Director brief">
+            <article>
+              <span>Current work</span>
+              <strong id="brief-status">Loading project state</strong>
+            </article>
+            <article>
+              <span>Next safe action</span>
+              <strong id="brief-action">Waiting for data</strong>
+            </article>
+            <article>
+              <span>Needs attention</span>
+              <strong id="brief-risk">Checking guardrails</strong>
+            </article>
+          </div>
         </section>
 
-        <section class="metrics-grid" aria-label="Programme summary">
+        <section class="metrics-grid" aria-label="Programme summary" data-page="today">
           <article class="metric-card">
-            <p>Projects</p>
+            <p>Projects watched</p>
             <strong id="metric-projects">0</strong>
           </article>
           <article class="metric-card">
-            <p>Packages</p>
+            <p>Active packages</p>
             <strong id="metric-packages">0</strong>
           </article>
           <article class="metric-card">
@@ -68,11 +83,11 @@
           </article>
         </section>
 
-        <section class="panel operator-panel" id="operator" aria-labelledby="operator-heading">
+        <section class="panel operator-panel" id="operator" data-page="operator" aria-labelledby="operator-heading">
           <div class="panel-heading">
             <div>
-              <p class="eyebrow">Codex Operator Lane</p>
-              <h3 id="operator-heading">Founder Command Room</h3>
+              <p class="eyebrow">Ask Codex</p>
+              <h3 id="operator-heading">Ask what is happening</h3>
             </div>
             <span class="pill planned">Local simulation</span>
           </div>
@@ -80,7 +95,7 @@
           <div class="operator-grid">
             <form id="operator-form" class="operator-form">
               <label>
-                Message to Codex Operator
+                Your question
                 <textarea id="operator-input" name="message" rows="5" required>What is the next safe action for this project?</textarea>
               </label>
 
@@ -107,14 +122,14 @@
               </div>
 
               <p class="form-note" id="operator-status" aria-live="polite">
-                Operator responses are local previews. External actions stay locked.
+                This answers locally first. External actions stay locked.
               </p>
             </form>
 
             <article class="operator-thread-card" aria-labelledby="thread-heading">
               <div class="preview-header">
                 <p class="eyebrow">Message Thread</p>
-                <h4 id="thread-heading">Director Conversation</h4>
+                <h4 id="thread-heading">Latest answer</h4>
               </div>
               <div id="operator-thread" class="operator-thread" aria-live="polite"></div>
               <button class="secondary-action" type="button" id="export-operator-thread">
@@ -124,7 +139,7 @@
           </div>
         </section>
 
-        <section class="panel idea-panel" id="ideas" aria-labelledby="ideas-heading">
+        <section class="panel idea-panel" id="ideas" data-page="ideas" aria-labelledby="ideas-heading">
           <div class="panel-heading">
             <div>
               <p class="eyebrow">Idea Inbox</p>
@@ -202,32 +217,32 @@
           </div>
         </section>
 
-        <section class="panel" aria-labelledby="project-heading">
+        <section class="panel" data-page="work" aria-labelledby="project-heading">
           <div class="panel-heading">
             <div>
               <p class="eyebrow">Active Project</p>
-              <h3 id="project-heading">Project Status</h3>
+              <h3 id="project-heading">What we are working on</h3>
             </div>
           </div>
           <div id="project-list" class="project-list" aria-live="polite"></div>
         </section>
 
         <section class="split-grid">
-          <article class="panel" id="packages" aria-labelledby="packages-heading">
+          <article class="panel" id="packages" data-page="work" aria-labelledby="packages-heading">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Package Board</p>
-                <h3 id="packages-heading">Current Packages</h3>
+                <h3 id="packages-heading">Current work packages</h3>
               </div>
             </div>
             <div id="package-list" class="stack-list"></div>
           </article>
 
-          <article class="panel" id="guardrails" aria-labelledby="guardrails-heading">
+          <article class="panel" id="guardrails" data-page="guardrails" aria-labelledby="guardrails-heading">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Guardrails</p>
-                <h3 id="guardrails-heading">Autopilot Safety</h3>
+                <h3 id="guardrails-heading">Needs attention</h3>
               </div>
               <span class="pill blocked" id="guardrail-gate">Checking</span>
             </div>
@@ -239,7 +254,7 @@
         </section>
 
         <section class="split-grid">
-          <article class="panel" id="evidence" aria-labelledby="evidence-heading">
+          <article class="panel" id="evidence" data-page="evidence" aria-labelledby="evidence-heading">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Evidence Gallery</p>
@@ -273,7 +288,7 @@
             </div>
           </article>
 
-          <article class="panel" id="decisions" aria-labelledby="decisions-heading">
+          <article class="panel" id="decisions" data-page="decisions" aria-labelledby="decisions-heading">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Founder Register</p>

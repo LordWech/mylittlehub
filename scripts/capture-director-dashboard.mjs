@@ -23,15 +23,17 @@ const server = spawn(process.execPath, ["scripts/serve-director-dashboard.mjs", 
 try {
   await waitForServer(port);
   await capture("desktop", "1440,1100", "/");
-  await capture("mobile", "390,1100", "/");
+  await capture("mobile", "500,1100", "/");
+  await capture("work-desktop", "1440,1100", "/#work");
+  await capture("work-mobile", "500,1100", "/#work");
   await capture("operator-desktop", "1440,1100", "/?focus=operator");
-  await capture("operator-mobile", "390,1100", "/?focus=operator");
+  await capture("operator-mobile", "500,1100", "/?focus=operator");
   await capture("ideas-desktop", "1440,1100", "/?focus=ideas");
-  await capture("ideas-mobile", "390,1100", "/?focus=ideas");
+  await capture("ideas-mobile", "500,1100", "/?focus=ideas");
   await capture("evidence-desktop", "1440,1100", "/?focus=evidence");
-  await capture("evidence-mobile", "390,1100", "/?focus=evidence");
+  await capture("evidence-mobile", "500,1100", "/?focus=evidence");
   await capture("guardrails-desktop", "1440,1100", "/?focus=guardrails");
-  await capture("guardrails-mobile", "390,1100", "/?focus=guardrails");
+  await capture("guardrails-mobile", "500,1100", "/?focus=guardrails");
   console.log(`director dashboard screenshots: ${path.relative(root, evidenceDir)}`);
 } finally {
   server.kill("SIGTERM");
