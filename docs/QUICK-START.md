@@ -31,6 +31,8 @@ projects.
 13. For a founder-facing operating surface, read
     [Director Control Center](director/README.md).
 
+For a complete fresh-machine path, use the [runbook](RUNBOOK.md).
+
 ## Planning Before Build
 
 Use [Planning Council](planning/planning-council.md) before agents write code.
@@ -69,6 +71,12 @@ The setup is ready when a disposable project can complete this flow:
 - Issue ends as `done` with evidence.
 
 ## Fast Local Check
+
+Repo checkout:
+
+```bash
+npm run verify
+```
 
 macOS/Linux:
 

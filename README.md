@@ -16,30 +16,45 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.3.6`
+`v0.3.7`
 
 ## Start Here
 
 1. Read [Quick Start](docs/QUICK-START.md).
-2. Follow the OS guide:
+2. Follow the [new-machine runbook](docs/RUNBOOK.md).
+3. Follow the OS guide:
    - [macOS](docs/os/macos.md)
    - [Linux](docs/os/linux.md)
    - [Windows](docs/os/windows.md)
-3. Configure GitHub and Multica:
+4. Configure GitHub and Multica:
    - [GitHub App Setup](docs/setup/github-app.md)
    - [Multica Setup](docs/setup/multica.md)
    - [Sam Local Agent Roster](docs/setup/agent-roster.md)
-4. Validate the setup:
+5. Validate the setup:
    - [Validation Checklist](docs/setup/validation.md)
-5. Plan a product before build:
+6. Plan a product before build:
    - [Planning Council](docs/planning/planning-council.md)
    - [Idea To Product Plan](docs/planning/idea-to-product-plan.md)
    - [Old Project Audit](docs/planning/old-project-audit.md)
-6. Review the Director Control Center plan:
+7. Review the Director Control Center plan:
    - [Director Control Center](docs/director/README.md)
    - [Codex Operator Contract](docs/director/codex-operator-contract.md)
    - [Implementation Roadmap](docs/director/implementation-roadmap.md)
-7. Review future improvements in [Roadmap](ROADMAP.md).
+8. Review future improvements in [Roadmap](ROADMAP.md).
+
+## Local Verification
+
+From a fresh checkout:
+
+```bash
+npm run verify
+```
+
+For visual evidence:
+
+```bash
+npm run capture:director
+```
 
 ## Default Agent Model
 

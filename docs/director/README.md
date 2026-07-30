@@ -61,6 +61,7 @@ Deferred:
 
 ## Documents
 
+- [New-Machine Runbook](../RUNBOOK.md)
 - [Product Spec](product-spec.md)
 - [Codex Operator Contract](codex-operator-contract.md)
 - [Feature Modules](feature-modules.md)

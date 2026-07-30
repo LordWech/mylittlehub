@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.7 - 2026-07-30
+
+- Added a new-machine runbook for fresh clone setup, verification, dashboard
+  preview, screenshot evidence, and troubleshooting.
+- Added `npm run verify` for local repository health checks.
+- Added repo hygiene tests that keep version metadata and runbook links aligned.
+
 ## v0.3.6 - 2026-07-30
 
 - Implemented `DCC-006` Guardrail Automation.

@@ -23,6 +23,10 @@ See `docs/director/`.
 
 ### 1. One-Command Health Check
 
+Status: partially complete in `v0.3.7` for local checkout verification through
+`npm run verify`. External Multica/GitHub/webhook readiness checks remain
+planned.
+
 Create a single command that checks:
 
 - GitHub authentication
