@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.10 - 2026-07-30
+
+- Added manual `workflow_dispatch` support to the GitHub Actions verification
+  workflow.
+- Made the setup repository public after a committed secret scan found no env
+  files, private keys, or obvious secret assignments.
+
 ## v0.3.9 - 2026-07-30
 
 - Added latest GitHub Actions run inspection to `npm run verify:external`.
