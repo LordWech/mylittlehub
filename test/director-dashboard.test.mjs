@@ -7,6 +7,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const html = fs.readFileSync(path.join(root, "app/director-dashboard/index.html"), "utf8");
 const app = fs.readFileSync(path.join(root, "app/director-dashboard/app.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "app/director-dashboard/styles.css"), "utf8");
+const server = fs.readFileSync(path.join(root, "scripts/serve-director-dashboard.mjs"), "utf8");
 
 test("dashboard avoids external mutations and keeps fixture fallback", () => {
   assert.match(app, /sample-project-state\.json/);
@@ -15,6 +16,13 @@ test("dashboard avoids external mutations and keeps fixture fallback", () => {
   assert.match(app, /\?live=1/);
   assert.doesNotMatch(app, /\bPOST\b|\bPUT\b|\bPATCH\b|\bDELETE\b/);
   assert.doesNotMatch(app, /fetch\([^)]*method/i);
+});
+
+test("director server supports optional basic auth for tunnel exposure", () => {
+  assert.match(server, /DIRECTOR_BASIC_AUTH/);
+  assert.match(server, /www-authenticate/);
+  assert.match(server, /nodeTimingSafeEqual/);
+  assert.match(server, /Authentication required/);
 });
 
 test("dashboard exposes DCC-002 required sections", () => {

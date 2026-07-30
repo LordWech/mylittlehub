@@ -115,6 +115,24 @@ npm run dev:director
 Then open `http://127.0.0.1:4173/?live=1`. Live mode remains read-only and
 falls back to the committed fixture if Multica or GitHub is unavailable.
 
+## Cloudflare Tunnel Preview
+
+When the dashboard is exposed outside the laptop through Cloudflare Tunnel,
+start the server with Basic Auth:
+
+```bash
+DIRECTOR_BASIC_AUTH=director:change-this-password \
+DIRECTOR_LIVE_READONLY=1 \
+DIRECTOR_MULTICA_WORKSPACE_ID=db783501-c652-4939-a1b2-ac9af1dea4ca \
+DIRECTOR_MULTICA_PROJECT_ID=811114ab-276d-43cb-a091-8ef053d9921a \
+DIRECTOR_GITHUB_REPOSITORY=LordWech/mylittlehub \
+PORT=4192 \
+npm run dev:director
+```
+
+Then route the Cloudflare Tunnel hostname to `http://localhost:4192`. The
+current Sam Local tunnel uses `director.schoolos.uk`.
+
 ## Guardrail Automation
 
 `DCC-006` adds local guardrail checks before work can advance. It can flag:

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.18 - 2026-07-30
+
+- Added optional Basic Auth for the Director dashboard server through
+  `DIRECTOR_BASIC_AUTH=user:password`.
+- Documented Cloudflare Tunnel exposure for the live Director dashboard with a
+  password gate.
+
 ## v0.3.17 - 2026-07-30
 
 - Connected the Director dashboard live preview to Multica issue comments and
