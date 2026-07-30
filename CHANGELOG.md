@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.3.9 - 2026-07-30
+
+- Added latest GitHub Actions run inspection to `npm run verify:external`.
+- Documented GitHub billing/spending-limit failures that block jobs before test
+  steps start.
+
 ## v0.3.8 - 2026-07-30
 
 - Added `npm run verify:external` for read-only GitHub and Multica readiness

@@ -140,6 +140,11 @@ enabled, and the Multica workspace is mapped to the correct installation ID.
 If CI checks do not appear, confirm the repository has a workflow file and the
 GitHub App has Checks and Commit statuses permissions.
 
+If GitHub Actions creates a failed run with no step logs, inspect the run
+annotation. GitHub may block jobs before runner startup when account payments
+have failed or the account spending limit needs to be increased. That is an
+account/billing issue, not a repository test failure.
+
 If agents accept each other's reviews without critique, stop the project and
 fix the package instructions. A review must contain evidence, objections where
 needed, and exact-head approval only after the current branch head is verified.

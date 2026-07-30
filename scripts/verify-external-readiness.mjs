@@ -63,6 +63,7 @@ if (repo) {
     const total = Number(workflows.stdout.trim());
     if (Number.isFinite(total) && total > 0) {
       ok(`GitHub Actions workflows visible (${total})`);
+      checkLatestWorkflowRun();
     } else {
       warn("no GitHub Actions workflows found for this repository");
     }
@@ -185,6 +186,74 @@ function runCapture(label, command, args) {
     console.error(indent(detail));
   }
   return { ok: false, stdout: result.stdout, stderr: result.stderr };
+}
+
+function checkLatestWorkflowRun() {
+  const latest = runCapture("latest GitHub Actions run", "gh", [
+    "run",
+    "list",
+    "--limit",
+    "1",
+    "--json",
+    "databaseId,status,conclusion,workflowName,createdAt"
+  ]);
+
+  if (!latest?.ok || !latest.stdout.trim()) {
+    warn("latest GitHub Actions run could not be inspected");
+    return;
+  }
+
+  let runs;
+  try {
+    runs = JSON.parse(latest.stdout);
+  } catch {
+    warn("latest GitHub Actions run returned unexpected JSON");
+    return;
+  }
+
+  const run = runs[0];
+  if (!run) {
+    warn("no GitHub Actions runs found yet");
+    return;
+  }
+
+  if (run.status === "completed" && run.conclusion === "success") {
+    ok(`latest GitHub Actions run passed: ${run.workflowName}`);
+    return;
+  }
+
+  warn(`latest GitHub Actions run is ${run.status}/${run.conclusion ?? "unknown"}: ${run.workflowName}`);
+  reportWorkflowAnnotations(run.databaseId);
+}
+
+function reportWorkflowAnnotations(runId) {
+  const jobs = runCapture("latest GitHub Actions jobs", "gh", [
+    "api",
+    `repos/${currentRepo().owner}/${currentRepo().name}/actions/runs/${runId}/jobs`,
+    "--jq",
+    ".jobs[].id"
+  ]);
+
+  if (!jobs?.ok || !jobs.stdout.trim()) return;
+
+  for (const jobId of jobs.stdout.trim().split(/\s+/)) {
+    const annotations = runCapture(`annotations for job ${jobId}`, "gh", [
+      "api",
+      `repos/${currentRepo().owner}/${currentRepo().name}/check-runs/${jobId}/annotations`,
+      "--jq",
+      ".[].message"
+    ]);
+    const message = annotations?.stdout.trim();
+    if (message) {
+      warn(`GitHub Actions annotation: ${message}`);
+    }
+  }
+}
+
+function currentRepo() {
+  const remote = runCapture("git remote origin", "git", ["remote", "get-url", "origin"]);
+  const repo = remote ? parseGitHubRemote(remote.stdout.trim()) : null;
+  return repo ?? { owner: "", name: "" };
 }
 
 function ok(message) {

@@ -32,6 +32,8 @@ Run this checklist after setting up a new computer or workspace.
 ## Repository
 
 - CI workflow exists before first agent PR.
+- GitHub Actions can actually start jobs; a billing/spending-limit block can
+  create a failed check before test steps run.
 - Package/spec files are committed.
 - Agent operating rules are committed.
 - `.env` and private keys are ignored.
