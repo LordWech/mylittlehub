@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.13 - 2026-07-30
+
+- Redesigned the Director Control Center UI with Claude Frontend Builder using
+  a cleaner neutral dashboard direction.
+- Reworked the left navigation into a compact rail on desktop and a safer
+  stacked layout on mobile.
+- Refreshed dashboard screenshot evidence after the redesign.
+
 ## v0.3.12 - 2026-07-30
 
 - Added a fresh-machine release guide for Mac, Linux, and Windows setup
