@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.2.3 - 2026-07-30
+
+- Added terminal-status discipline for planning, audit, review, and
+  comment-only revision tasks.
+- Added controller reconciliation guidance for completed runs left in
+  `in_review`.
+- Added validation guard for staged pipelines blocked by stale `in_review`
+  statuses.
+
 ## v0.2.2 - 2026-07-30
 
 - Added the external exact-head approval rule.

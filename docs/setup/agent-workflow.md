@@ -13,6 +13,28 @@ Use the Planning Council before implementation when the work starts from:
 Planning agents produce approval-ready documents. Builder agents should not
 start coding until the founder approves the plan or package.
 
+## Terminal Status Discipline
+
+Agents must close their own issue as `done` when all of these are true:
+
+- the assigned work is complete
+- the final evidence comment has been posted
+- no blocker or required change remains
+- the task is not waiting for founder input
+
+Use `in_review` only when another agent must still review that exact issue
+before it can count as complete. Do not leave planning, audit, review, or
+comment-only revision tasks in `in_review` after posting a final accepted
+outcome. A completed run plus an `in_review` issue blocks staged pipelines.
+
+The controller must reconcile stage status before promoting the next stage:
+
+1. Inspect each child issue in the completed stage.
+2. If an issue has a completed run and final evidence but remains `in_review`,
+   verify the evidence and move it to `done`.
+3. Promote the next stage only after every dependency issue is terminal.
+4. Record this as terminal-status reconciliation, not as implementation work.
+
 ## Default Roles
 
 Planning Council:

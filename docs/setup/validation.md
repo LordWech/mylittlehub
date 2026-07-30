@@ -50,6 +50,8 @@ The setup is ready when a tiny disposable issue proves:
   not by trying to write the final PR head SHA into `EVIDENCE-LEDGER.md`
 - release engineer merges exact reviewed SHA
 - issue ends as `done`
+- planning/audit/review child issues do not remain stuck in `in_review` after
+  posting final evidence
 
 ## Evidence Loop Guard
 
@@ -57,3 +59,10 @@ The setup is not ready if agents create repeated commits whose only purpose is
 to update a ledger SHA to the previous PR head. That is a workflow-template
 defect. Fix the rule so the repo records implementation evidence while the
 reviewer records final exact-head approval externally.
+
+## Terminal Status Guard
+
+The setup is not ready for unattended work if a completed agent run leaves a
+stage child in `in_review` and the next stage cannot start without a manual
+nudge. Fix the agent instructions or controller reconciliation rule before using
+the workflow for a real project.

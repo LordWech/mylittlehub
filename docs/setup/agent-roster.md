@@ -72,6 +72,11 @@ each other, and produce documents for founder approval.
   Multica/GitHub review evidence. Do not make an in-repo evidence ledger contain
   the final current PR head SHA as a merge gate.
 - SHA-only ledger update loops are workflow defects, not normal builder fixes.
+- Planning, audit, review, and comment-only revision tasks must close as `done`
+  after final evidence is posted unless they are explicitly waiting on another
+  reviewer or founder decision.
+- The controller must reconcile completed runs left in `in_review` before stage
+  promotion; that is a workflow recovery action, not implementation.
 - Reviewers must not accept work only because another agent reviewed it.
 - Builders revise and resubmit until the package meets the brief and evidence
   is credible.
@@ -100,7 +105,7 @@ Then add role-specific skills:
 
 ## Current Sam Local Baseline
 
-As of v0.2.2, the `Sam Local` workspace uses this role-based default:
+As of v0.2.3, the `Sam Local` workspace uses this role-based default:
 
 - Claude builds frontend/UI.
 - Codex reviews Claude implementation.
