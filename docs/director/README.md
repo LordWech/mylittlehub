@@ -83,8 +83,22 @@ Capture visual evidence with:
 npm run capture:director
 ```
 
-This writes programme and Idea Inbox screenshots to
+This writes programme, Operator Lane, and Idea Inbox screenshots to
 `evidence/director-dashboard/`.
+
+## Codex Operator Lane
+
+`DCC-004` adds a local operator lane inside the dashboard. It can:
+
+- classify founder messages as status, planning, approval, general, or unsafe
+- produce a structured response with current state, latest evidence, blockers,
+  and next safe action
+- refuse unsafe requests that skip planning, review, approval, or release gates
+- write planning-only approvals to the local Decision Register
+- export the operator thread as JSON
+
+It deliberately does not send commands to Multica, GitHub, CI, deployment
+systems, or any remote service.
 
 ## Idea Inbox Preview
 

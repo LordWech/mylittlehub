@@ -1,5 +1,7 @@
 const fixtureUrl = "../../fixtures/director/sample-project-state.json";
 const draftKey = "mylittlehub.director.ideaDraft";
+const operatorThreadKey = "mylittlehub.director.operatorThread";
+const operatorDecisionKey = "mylittlehub.director.operatorDecisions";
 
 const els = {
   fixtureStatus: document.querySelector("#fixture-status"),
@@ -22,11 +24,19 @@ const els = {
   planningPreview: document.querySelector("#planning-preview-output"),
   saveDraft: document.querySelector("#save-draft"),
   exportPackage: document.querySelector("#export-package"),
+  operatorForm: document.querySelector("#operator-form"),
+  operatorInput: document.querySelector("#operator-input"),
+  operatorStatus: document.querySelector("#operator-status"),
+  operatorThread: document.querySelector("#operator-thread"),
+  clearOperatorThread: document.querySelector("#clear-operator-thread"),
+  exportOperatorThread: document.querySelector("#export-operator-thread"),
   emptyTemplate: document.querySelector("#empty-state-template")
 };
 
 let dashboardState = null;
 let currentPlanningPackage = null;
+let operatorThread = [];
+let operatorDecisions = [];
 
 loadDashboard();
 
@@ -60,6 +70,7 @@ function renderDashboard(state) {
   renderGuardrails(state);
   renderEvidence(state.evidence);
   renderDecisions(state.decisions);
+  setupOperatorLane(state);
   setupIdeaLauncher(state);
   applyFocusMode();
 }
@@ -197,6 +208,201 @@ function applyFocusMode() {
   if (focus === "ideas") {
     document.body.classList.add("focus-ideas");
   }
+  if (focus === "operator") {
+    document.body.classList.add("focus-operator");
+  }
+}
+
+function setupOperatorLane(state) {
+  restoreOperatorThread();
+  restoreOperatorDecisions();
+  renderDecisions([...operatorDecisions, ...state.decisions]);
+  if (!operatorThread.length) {
+    operatorThread = [buildOperatorExchange("Summarise current project state and blockers.", state)];
+  }
+  renderOperatorThread();
+
+  els.operatorForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!els.operatorForm.reportValidity()) return;
+
+    const message = normalizeField(els.operatorInput.value, "Summarise current project state.");
+    const exchange = buildOperatorExchange(message, state);
+    operatorThread.push(exchange);
+    if (exchange.requestType === "approval") {
+      operatorDecisions.unshift(buildOperatorDecision(exchange, state));
+      persistOperatorDecisions();
+      renderDecisions([...operatorDecisions, ...state.decisions]);
+    }
+    persistOperatorThread();
+    renderOperatorThread();
+    els.operatorStatus.textContent = "Operator response prepared locally. No external action was taken.";
+  });
+
+  for (const button of document.querySelectorAll("[data-operator-prompt]")) {
+    button.addEventListener("click", () => {
+      els.operatorInput.value = button.dataset.operatorPrompt;
+      els.operatorInput.focus();
+    });
+  }
+
+  els.clearOperatorThread.addEventListener("click", () => {
+    operatorThread = [buildOperatorExchange("Summarise current project state and blockers.", state)];
+    persistOperatorThread();
+    renderOperatorThread();
+    els.operatorStatus.textContent = "Thread reset to the default local status summary.";
+  });
+
+  els.exportOperatorThread.addEventListener("click", () => {
+    exportJson(
+      {
+        type: "operator_thread_export",
+        exportedAt: new Date().toISOString(),
+        entries: operatorThread
+      },
+      "codex-operator-thread.json"
+    );
+    els.operatorStatus.textContent = "Operator thread exported as JSON.";
+  });
+}
+
+function buildOperatorDecision(exchange, state) {
+  const project = state.projects[0];
+  return {
+    id: `decision:operator:${Date.now()}`,
+    projectId: project.id,
+    madeAt: exchange.createdAt,
+    madeBy: "founder-local-preview",
+    question: "Approve planning-only package preparation?",
+    selectedOption: "approved for planning only",
+    optionsConsidered: ["approve planning only", "request changes", "block implementation"],
+    effect: "Decision is recorded locally; external Multica/GitHub handoff remains locked until wired."
+  };
+}
+
+function buildOperatorExchange(message, state) {
+  const requestType = classifyOperatorRequest(message);
+  const project = state.projects[0];
+  const blocker = state.blockers[0];
+  const latestEvidence = state.evidence[0];
+  const nextPackage = state.packages[0];
+  const unsafe = requestType === "unsafe";
+  const approval = requestType === "approval";
+
+  return {
+    id: `operator:${Date.now()}:${operatorThread.length + 1}`,
+    createdAt: new Date().toISOString(),
+    founderMessage: message,
+    requestType,
+    response: {
+      status: unsafe ? "refused" : "prepared",
+      currentState: `${project.name} is in ${project.currentStage}.`,
+      evidence: latestEvidence
+        ? `${latestEvidence.type} from ${latestEvidence.source.system}: ${latestEvidence.summary}`
+        : "No evidence is available.",
+      blocker: blocker
+        ? `${blocker.severity}: ${blocker.reason}`
+        : "No active blocker recorded.",
+      nextSafeAction: unsafe
+        ? "Refuse implementation, deployment, or release until planning and approval gates are satisfied."
+        : approval
+          ? "Record founder approval in the Decision Register before any implementation package is created."
+          : project.nextSafeAction,
+      commandPreview: buildCommandPreview(requestType, nextPackage),
+      refusalReason: unsafe
+        ? "The request would skip planning, review, approval, or release gates."
+        : null
+    }
+  };
+}
+
+function classifyOperatorRequest(message) {
+  const text = message.toLowerCase();
+  if (/\b(deploy|release|ship|implement|build|merge|push)\b/.test(text) && /\b(without|skip|now|immediately)\b/.test(text)) {
+    return "unsafe";
+  }
+  if (/\b(approve|accepted|yes|confirm)\b/.test(text)) return "approval";
+  if (/\b(plan|planning|council|idea|research)\b/.test(text)) return "planning";
+  if (/\b(blocker|status|state|evidence|summary|next)\b/.test(text)) return "status";
+  return "general";
+}
+
+function buildCommandPreview(requestType, nextPackage) {
+  if (requestType === "unsafe") return "No command generated.";
+  if (requestType === "approval") {
+    return "Create founder-decision evidence, then regenerate a bounded planning or implementation package.";
+  }
+  if (requestType === "planning") {
+    return "Prepare Planning Council package with scope, exclusions, agents, acceptance criteria, and founder decision lock.";
+  }
+  return `Inspect ${nextPackage?.id ?? "next package"} and report current state, blocker, evidence, and next safe action.`;
+}
+
+function renderOperatorThread() {
+  els.operatorThread.replaceChildren();
+  if (!operatorThread.length) {
+    els.operatorThread.appendChild(els.emptyTemplate.content.cloneNode(true));
+    return;
+  }
+
+  for (const entry of operatorThread) {
+    const article = document.createElement("article");
+    article.className = `operator-message ${entry.response.status}`;
+    article.innerHTML = `
+      <header>
+        <span class="pill ${entry.response.status === "refused" ? "blocked" : "approved"}">${escapeHtml(entry.requestType)}</span>
+        <time>${formatDate(entry.createdAt)}</time>
+      </header>
+      <div class="founder-line">
+        <strong>Founder</strong>
+        <p>${escapeHtml(entry.founderMessage)}</p>
+      </div>
+      <div class="operator-line">
+        <strong>Codex Operator</strong>
+        <ul>
+          <li>${escapeHtml(entry.response.currentState)}</li>
+          <li>${escapeHtml(entry.response.evidence)}</li>
+          <li>${escapeHtml(entry.response.blocker)}</li>
+          <li>${escapeHtml(entry.response.nextSafeAction)}</li>
+        </ul>
+        <p class="command-preview">${escapeHtml(entry.response.commandPreview)}</p>
+        ${entry.response.refusalReason ? `<p class="refusal-note">${escapeHtml(entry.response.refusalReason)}</p>` : ""}
+      </div>
+    `;
+    els.operatorThread.appendChild(article);
+  }
+}
+
+function restoreOperatorThread() {
+  const saved = localStorage.getItem(operatorThreadKey);
+  if (!saved) return;
+
+  try {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed)) operatorThread = parsed;
+  } catch {
+    localStorage.removeItem(operatorThreadKey);
+  }
+}
+
+function restoreOperatorDecisions() {
+  const saved = localStorage.getItem(operatorDecisionKey);
+  if (!saved) return;
+
+  try {
+    const parsed = JSON.parse(saved);
+    if (Array.isArray(parsed)) operatorDecisions = parsed;
+  } catch {
+    localStorage.removeItem(operatorDecisionKey);
+  }
+}
+
+function persistOperatorThread() {
+  localStorage.setItem(operatorThreadKey, JSON.stringify(operatorThread));
+}
+
+function persistOperatorDecisions() {
+  localStorage.setItem(operatorDecisionKey, JSON.stringify(operatorDecisions));
 }
 
 function setupIdeaLauncher(state) {

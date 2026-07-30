@@ -81,10 +81,10 @@ Scope:
 
 Acceptance criteria:
 
-- Operator responses include current state, evidence, blocker, and next safe
+- [x] Operator responses include current state, evidence, blocker, and next safe
   action.
-- Unsafe actions are refused with a clear reason.
-- Founder approvals are written to the Decision Register.
+- [x] Unsafe actions are refused with a clear reason.
+- [x] Founder approvals are written to the Decision Register.
 
 ## Package DCC-005 - Evidence Gallery And Decision Register
 

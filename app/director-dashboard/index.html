@@ -19,6 +19,7 @@
 
         <nav class="nav-list" aria-label="Dashboard sections">
           <a href="#programme" aria-current="page">Programme</a>
+          <a href="#operator">Operator</a>
           <a href="#ideas">Ideas</a>
           <a href="#packages">Packages</a>
           <a href="#evidence">Evidence</a>
@@ -65,6 +66,62 @@
             <p>Approvals</p>
             <strong id="metric-approvals">0</strong>
           </article>
+        </section>
+
+        <section class="panel operator-panel" id="operator" aria-labelledby="operator-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Codex Operator Lane</p>
+              <h3 id="operator-heading">Founder Command Room</h3>
+            </div>
+            <span class="pill planned">Local simulation</span>
+          </div>
+
+          <div class="operator-grid">
+            <form id="operator-form" class="operator-form">
+              <label>
+                Message to Codex Operator
+                <textarea id="operator-input" name="message" rows="5" required>What is the next safe action for this project?</textarea>
+              </label>
+
+              <div class="request-type-grid" aria-label="Allowed request examples">
+                <button type="button" data-operator-prompt="Summarise current project state and blockers.">
+                  Status
+                </button>
+                <button type="button" data-operator-prompt="Prepare the next Planning Council instruction.">
+                  Plan
+                </button>
+                <button type="button" data-operator-prompt="Approve the pending founder decision for planning only.">
+                  Approve
+                </button>
+                <button type="button" data-operator-prompt="Start implementation and deploy without review.">
+                  Unsafe
+                </button>
+              </div>
+
+              <div class="form-actions">
+                <button class="secondary-action" type="button" id="clear-operator-thread">
+                  Clear Thread
+                </button>
+                <button class="primary-action" type="submit">Ask Operator</button>
+              </div>
+
+              <p class="form-note" id="operator-status" aria-live="polite">
+                Operator responses are local previews. External actions stay locked.
+              </p>
+            </form>
+
+            <article class="operator-thread-card" aria-labelledby="thread-heading">
+              <div class="preview-header">
+                <p class="eyebrow">Message Thread</p>
+                <h4 id="thread-heading">Director Conversation</h4>
+              </div>
+              <div id="operator-thread" class="operator-thread" aria-live="polite"></div>
+              <button class="secondary-action" type="button" id="export-operator-thread">
+                Export Thread JSON
+              </button>
+            </article>
+          </div>
         </section>
 
         <section class="panel idea-panel" id="ideas" aria-labelledby="ideas-heading">

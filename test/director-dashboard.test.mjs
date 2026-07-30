@@ -15,7 +15,7 @@ test("dashboard avoids external mutations and remains fixture-backed", () => {
 });
 
 test("dashboard exposes DCC-002 required sections", () => {
-  for (const id of ["programme", "packages", "evidence", "decisions", "guardrails"]) {
+  for (const id of ["programme", "operator", "packages", "evidence", "decisions", "guardrails"]) {
     assert.match(html, new RegExp(`id="${id}"`));
   }
 });
@@ -28,6 +28,21 @@ test("dashboard root preview uses absolute asset URLs", () => {
 test("dashboard supports focused Idea Inbox evidence capture", () => {
   assert.match(app, /focus.*ideas/s);
   assert.match(css, /\.focus-ideas/);
+});
+
+test("dashboard supports DCC-004 operator lane and focused evidence capture", () => {
+  assert.match(html, /id="operator-form"/);
+  assert.match(html, /id="operator-thread"/);
+  assert.match(app, /operator_thread_export/);
+  assert.match(app, /classifyOperatorRequest/);
+  assert.match(css, /\.focus-operator/);
+});
+
+test("operator lane refuses unsafe commands and records local approvals", () => {
+  assert.match(app, /status: unsafe \? "refused" : "prepared"/);
+  assert.match(app, /skip planning, review, approval, or release gates/);
+  assert.match(app, /buildOperatorDecision/);
+  assert.match(app, /operatorDecisions\.unshift/);
 });
 
 test("dashboard exposes DCC-003 idea inbox and planning launcher", () => {
@@ -43,6 +58,10 @@ test("planning launcher only exports local JSON", () => {
   assert.match(app, /URL\.createObjectURL/);
   assert.match(html, /I confirm this creates a planning package preview only/);
   assert.doesNotMatch(app, /api\.github\.com|fetch\(["'`]https?:/i);
+});
+
+test("operator lane does not call external systems", () => {
+  assert.doesNotMatch(app, /api\.github\.com|multica\.schoolos|fetch\(["'`]https?:/i);
 });
 
 test("dashboard includes empty and error states", () => {

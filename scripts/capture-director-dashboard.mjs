@@ -24,6 +24,8 @@ try {
   await waitForServer(port);
   await capture("desktop", "1440,1100", "/");
   await capture("mobile", "390,1100", "/");
+  await capture("operator-desktop", "1440,1100", "/?focus=operator");
+  await capture("operator-mobile", "390,1100", "/?focus=operator");
   await capture("ideas-desktop", "1440,1100", "/?focus=ideas");
   await capture("ideas-mobile", "390,1100", "/?focus=ideas");
   console.log(`director dashboard screenshots: ${path.relative(root, evidenceDir)}`);

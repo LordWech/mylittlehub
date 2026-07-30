@@ -269,24 +269,40 @@ main {
   min-width: 0;
 }
 
+.operator-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 0.72fr) minmax(0, 1.28fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.operator-panel,
 .idea-panel {
   min-width: 0;
   scroll-margin-top: 24px;
 }
 
+.focus-operator .app-shell,
 .focus-ideas .app-shell {
   grid-template-columns: 1fr;
 }
 
+.focus-operator main,
 .focus-ideas main {
   overflow: hidden;
 }
 
+.focus-operator .operator-panel,
 .focus-ideas .idea-panel {
   width: calc(100dvw - 68px);
   max-width: calc(100dvw - 68px);
 }
 
+.focus-operator .sidebar,
+.focus-operator .hero,
+.focus-operator .metrics-grid,
+.focus-operator main > .panel:not(.operator-panel),
+.focus-operator .split-grid,
 .focus-ideas .sidebar,
 .focus-ideas .hero,
 .focus-ideas .metrics-grid,
@@ -393,6 +409,160 @@ main {
   color: var(--muted);
   line-height: 1.5;
   text-wrap: pretty;
+}
+
+.operator-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.operator-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.operator-form textarea {
+  width: 100%;
+  min-height: 126px;
+  resize: vertical;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  padding: 12px 14px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.operator-form textarea:focus {
+  outline: 3px solid rgba(207, 93, 47, 0.28);
+  outline-offset: 2px;
+}
+
+.request-type-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.request-type-grid button {
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-soft);
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.request-type-grid button:focus-visible {
+  outline: 3px solid rgba(207, 93, 47, 0.28);
+  outline-offset: 2px;
+}
+
+.operator-thread-card {
+  display: grid;
+  grid-template-rows: auto minmax(360px, 1fr) auto;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #151411;
+  color: #fffdfa;
+}
+
+.operator-thread-card h4 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.operator-thread-card .eyebrow {
+  color: var(--sidebar-muted);
+}
+
+.operator-thread {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 360px;
+  overflow: auto;
+  border: 1px solid rgba(255, 253, 250, 0.13);
+  border-radius: var(--radius-sm);
+  background: #211f1a;
+  padding: 14px;
+}
+
+.operator-message {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid rgba(255, 253, 250, 0.13);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 253, 250, 0.05);
+}
+
+.operator-message.refused {
+  border-color: rgba(156, 47, 47, 0.56);
+}
+
+.operator-message header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--sidebar-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.founder-line,
+.operator-line {
+  display: grid;
+  gap: 8px;
+}
+
+.founder-line strong,
+.operator-line strong {
+  color: #fffdfa;
+}
+
+.founder-line p,
+.operator-line p,
+.operator-line li {
+  margin: 0;
+  color: #efe8dc;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.operator-line ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.command-preview {
+  border-left: 3px solid var(--accent);
+  padding-left: 10px;
+}
+
+.refusal-note {
+  border: 1px solid rgba(156, 47, 47, 0.45);
+  border-radius: var(--radius-sm);
+  background: rgba(156, 47, 47, 0.16);
+  padding: 10px;
+}
+
+.operator-thread-card .secondary-action {
+  justify-self: start;
+  border-color: rgba(255, 253, 250, 0.2);
+  background: #fffdfa;
 }
 
 .planning-preview {
@@ -553,6 +723,7 @@ main {
 
   .metrics-grid,
   .split-grid,
+  .operator-grid,
   .idea-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -570,6 +741,7 @@ main {
   .nav-list,
   .metrics-grid,
   .split-grid,
+  .operator-grid,
   .idea-grid,
   .meta-grid {
     grid-template-columns: 1fr;
@@ -591,10 +763,16 @@ main {
     flex: 1 1 100%;
   }
 
+  .request-type-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .operator-thread-card,
   .planning-preview {
     padding: 16px;
   }
 
+  .focus-operator .operator-panel,
   .focus-ideas .idea-panel {
     width: 310px;
     max-width: calc(100dvw - 80px);

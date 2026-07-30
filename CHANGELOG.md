@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.4 - 2026-07-30
+
+- Implemented `DCC-004` as a local Codex Operator Lane.
+- Added structured operator responses with current state, evidence, blocker,
+  next safe action, command preview, and unsafe-action refusal.
+- Added local approval capture into the Decision Register and operator-thread
+  JSON export without external Multica/GitHub mutation.
+
 ## v0.3.3 - 2026-07-30
 
 - Implemented `DCC-003` as a local Director Idea Inbox and Planning Launcher.
