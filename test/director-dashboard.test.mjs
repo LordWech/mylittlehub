@@ -8,8 +8,9 @@ const html = fs.readFileSync(path.join(root, "app/director-dashboard/index.html"
 const app = fs.readFileSync(path.join(root, "app/director-dashboard/app.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "app/director-dashboard/styles.css"), "utf8");
 
-test("dashboard avoids external mutations and remains fixture-backed", () => {
+test("dashboard avoids external mutations and keeps fixture fallback", () => {
   assert.match(app, /sample-project-state\.json/);
+  assert.match(app, /\/api\/director-state/);
   assert.doesNotMatch(app, /\bPOST\b|\bPUT\b|\bPATCH\b|\bDELETE\b/);
   assert.doesNotMatch(app, /fetch\([^)]*method/i);
 });

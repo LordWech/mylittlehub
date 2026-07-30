@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.3.14`
+`v0.3.15`
 
 ## Start Here
 
@@ -123,6 +123,7 @@ scripts/
   verify-local-setup.mjs
   verify-external-readiness.mjs
   validate-director-contracts.mjs
+  build-director-live-state.mjs
   serve-director-dashboard.mjs
   capture-director-dashboard.mjs
   check-prereqs.sh

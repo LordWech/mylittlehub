@@ -2,9 +2,11 @@
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
+import { buildDirectorState } from "./build-director-live-state.mjs";
 
 const root = process.cwd();
 const port = Number(process.env.PORT || process.argv[2] || 4173);
+const fixturePath = path.join(root, "fixtures/director/sample-project-state.json");
 const contentTypes = new Map([
   [".html", "text/html; charset=utf-8"],
   [".css", "text/css; charset=utf-8"],
@@ -14,6 +16,12 @@ const contentTypes = new Map([
 
 const server = http.createServer((request, response) => {
   const url = new URL(request.url || "/", `http://127.0.0.1:${port}`);
+
+  if (url.pathname === "/api/director-state") {
+    serveDirectorState(url, response);
+    return;
+  }
+
   const pathname = url.pathname === "/" ? "/app/director-dashboard/index.html" : url.pathname;
   const filePath = path.normalize(path.join(root, pathname));
 
@@ -39,3 +47,34 @@ const server = http.createServer((request, response) => {
 server.listen(port, "127.0.0.1", () => {
   console.log(`director dashboard: http://127.0.0.1:${port}/`);
 });
+
+function serveDirectorState(url, response) {
+  const liveRequested = process.env.DIRECTOR_LIVE_READONLY === "1" || url.searchParams.get("live") === "1";
+  let source = "fixture";
+  let state = readFixtureState();
+
+  if (liveRequested) {
+    try {
+      state = buildDirectorState();
+      source = "live-readonly";
+    } catch (error) {
+      source = "fixture-fallback";
+      state = readFixtureState(error);
+    }
+  }
+
+  response.writeHead(200, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-director-state-source": source
+  });
+  response.end(JSON.stringify(state));
+}
+
+function readFixtureState(error) {
+  const state = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
+  if (error) {
+    state.generatedAt = new Date().toISOString();
+  }
+  return state;
+}

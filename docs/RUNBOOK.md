@@ -73,6 +73,19 @@ Multica, CI, deployment, or cloud accounts.
 
    Open `http://127.0.0.1:4173/`.
 
+   Optional live read-only preview:
+
+   ```bash
+   DIRECTOR_LIVE_READONLY=1 \
+   DIRECTOR_MULTICA_WORKSPACE_ID=<workspace-id> \
+   DIRECTOR_MULTICA_PROJECT_ID=<project-id> \
+   DIRECTOR_GITHUB_REPOSITORY=<owner/repo> \
+   npm run dev:director
+   ```
+
+   Live preview reads Multica and GitHub status only. If either system is
+   unavailable, the local dashboard falls back to the committed fixture.
+
 7. Capture visual evidence when Chrome or Chromium is installed:
 
    ```bash
