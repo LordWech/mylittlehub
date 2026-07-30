@@ -17,7 +17,13 @@ const els = {
   packages: document.querySelector("#package-list"),
   guardrails: document.querySelector("#guardrail-list"),
   evidence: document.querySelector("#evidence-list"),
+  evidenceCount: document.querySelector("#evidence-count"),
+  evidenceProjectFilter: document.querySelector("#evidence-project-filter"),
+  evidencePackageFilter: document.querySelector("#evidence-package-filter"),
+  evidenceTypeFilter: document.querySelector("#evidence-type-filter"),
+  evidenceInspector: document.querySelector("#evidence-inspector"),
   decisions: document.querySelector("#decision-list"),
+  decisionStatusFilter: document.querySelector("#decision-status-filter"),
   ideaForm: document.querySelector("#idea-form"),
   ideaProject: document.querySelector("#idea-project"),
   ideaStatus: document.querySelector("#idea-status"),
@@ -37,6 +43,9 @@ let dashboardState = null;
 let currentPlanningPackage = null;
 let operatorThread = [];
 let operatorDecisions = [];
+let allEvidence = [];
+let allDecisions = [];
+let selectedEvidenceId = null;
 
 loadDashboard();
 
@@ -67,9 +76,13 @@ function renderDashboard(state) {
 
   renderProjects(state.projects);
   renderPackages(state.packages, state);
+  allEvidence = [...state.evidence, ...buildScreenshotEvidence(state.projects[0], state.packages[0])];
+  allDecisions = [...state.decisions];
+  setupEvidenceGallery(state.projects, state.packages);
+  setupDecisionRegister();
   renderGuardrails(state);
-  renderEvidence(state.evidence);
-  renderDecisions(state.decisions);
+  renderEvidence(allEvidence);
+  renderDecisions(allDecisions);
   setupOperatorLane(state);
   setupIdeaLauncher(state);
   applyFocusMode();
@@ -145,8 +158,15 @@ function renderGuardrails(state) {
 }
 
 function renderEvidence(evidenceItems) {
-  renderList(els.evidence, evidenceItems, (evidence) => {
+  const filtered = filterEvidence(evidenceItems);
+  els.evidenceCount.textContent = `${filtered.length} ${filtered.length === 1 ? "record" : "records"}`;
+
+  renderList(els.evidence, filtered, (evidence) => {
     const card = recordCard();
+    card.classList.add("evidence-card");
+    card.setAttribute("role", "button");
+    card.tabIndex = 0;
+    card.dataset.evidenceId = evidence.id;
     card.innerHTML = `
       <header>
         <h4>${escapeHtml(evidence.type.replaceAll("_", " "))}</h4>
@@ -158,13 +178,32 @@ function renderEvidence(evidenceItems) {
         <span>${formatDate(evidence.createdAt)}</span>
       </div>
     `;
+    card.addEventListener("click", () => {
+      selectedEvidenceId = evidence.id;
+      renderEvidenceInspector(evidence);
+    });
+    card.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      selectedEvidenceId = evidence.id;
+      renderEvidenceInspector(evidence);
+    });
     return card;
   });
+
+  if (!filtered.some((item) => item.id === selectedEvidenceId)) {
+    selectedEvidenceId = filtered.find((item) => item.type === "screenshot")?.id ?? filtered[0]?.id ?? null;
+  }
+  const selected = filtered.find((item) => item.id === selectedEvidenceId);
+  if (selected) renderEvidenceInspector(selected);
+  else renderEmptyInspector();
 }
 
 function renderDecisions(decisions) {
-  renderList(els.decisions, decisions, (decision) => {
+  const filtered = filterDecisions(decisions);
+  renderList(els.decisions, filtered, (decision) => {
     const card = recordCard();
+    card.classList.add("decision-row");
     card.innerHTML = `
       <header>
         <h4>${escapeHtml(decision.question)}</h4>
@@ -191,6 +230,133 @@ function renderList(container, items, renderItem) {
   }
 }
 
+function setupEvidenceGallery(projects, packages) {
+  renderFilterOptions(
+    els.evidenceProjectFilter,
+    [{ value: "all", label: "All projects" }, ...projects.map((project) => ({ value: project.id, label: project.name }))]
+  );
+  renderFilterOptions(
+    els.evidencePackageFilter,
+    [{ value: "all", label: "All packages" }, ...packages.map((pkg) => ({ value: pkg.id, label: pkg.title }))]
+  );
+  renderFilterOptions(
+    els.evidenceTypeFilter,
+    [
+      { value: "all", label: "All evidence" },
+      ...uniqueValues(allEvidence.map((item) => item.type)).map((type) => ({
+        value: type,
+        label: type.replaceAll("_", " ")
+      }))
+    ]
+  );
+
+  els.evidenceProjectFilter.addEventListener("change", () => renderEvidence(allEvidence));
+  els.evidencePackageFilter.addEventListener("change", () => renderEvidence(allEvidence));
+  els.evidenceTypeFilter.addEventListener("change", () => renderEvidence(allEvidence));
+}
+
+function setupDecisionRegister() {
+  els.decisionStatusFilter.addEventListener("change", () => renderDecisions(allDecisions));
+}
+
+function renderFilterOptions(select, options) {
+  select.replaceChildren();
+  for (const option of options) {
+    const node = document.createElement("option");
+    node.value = option.value;
+    node.textContent = option.label;
+    select.appendChild(node);
+  }
+}
+
+function uniqueValues(values) {
+  return [...new Set(values)].sort((a, b) => a.localeCompare(b));
+}
+
+function filterEvidence(evidenceItems) {
+  const projectFilter = els.evidenceProjectFilter.value || "all";
+  const packageFilter = els.evidencePackageFilter.value || "all";
+  const typeFilter = els.evidenceTypeFilter.value || "all";
+  return evidenceItems.filter((item) => {
+    const projectMatch = projectFilter === "all" || item.projectId === projectFilter;
+    const packageMatch = packageFilter === "all" || item.packageId === packageFilter;
+    const typeMatch = typeFilter === "all" || item.type === typeFilter;
+    return projectMatch && packageMatch && typeMatch;
+  });
+}
+
+function filterDecisions(decisions) {
+  const status = els.decisionStatusFilter.value || "all";
+  if (status === "all") return decisions;
+  if (status === "pending") {
+    return decisions.filter((decision) => decision.selectedOption === "pending");
+  }
+  return decisions.filter((decision) => decision.selectedOption !== "pending");
+}
+
+function renderEvidenceInspector(evidence) {
+  const screenshot = evidence.type === "screenshot";
+  els.evidenceInspector.innerHTML = `
+    <p class="eyebrow">Selected Evidence</p>
+    <h4>${escapeHtml(evidence.type.replaceAll("_", " "))}</h4>
+    <p>${escapeHtml(evidence.summary)}</p>
+    <dl>
+      <div><dt>System</dt><dd>${escapeHtml(evidence.source.system)}</dd></div>
+      <div><dt>Reference</dt><dd>${escapeHtml(evidence.source.ref)}</dd></div>
+      <div><dt>Created</dt><dd>${formatDate(evidence.createdAt)}</dd></div>
+    </dl>
+    ${screenshot ? renderScreenshotMarkup(evidence) : ""}
+  `;
+}
+
+function renderEmptyInspector() {
+  els.evidenceInspector.innerHTML = `
+    <p class="eyebrow">Selected Evidence</p>
+    <h4>No matching evidence</h4>
+    <p>Adjust filters to inspect available records.</p>
+  `;
+}
+
+function renderScreenshotMarkup(evidence) {
+  return `
+    <figure class="screenshot-frame">
+      <img src="/${escapeHtml(evidence.source.ref)}" alt="${escapeHtml(evidence.summary)}" />
+      <figcaption>${escapeHtml(evidence.viewport)} · ${escapeHtml(evidence.browser)}</figcaption>
+    </figure>
+  `;
+}
+
+function buildScreenshotEvidence(project, pkg) {
+  const createdAt = new Date().toISOString();
+  const base = {
+    projectId: project.id,
+    packageId: pkg.id,
+    type: "screenshot",
+    source: {
+      system: "local"
+    },
+    createdAt,
+    browser: "Chrome headless"
+  };
+
+  return [
+    {
+      ...base,
+      id: "evidence:screenshot:operator-desktop",
+      source: { ...base.source, ref: "evidence/director-dashboard/operator-desktop.png" },
+      summary: "Operator Lane desktop screenshot evidence.",
+      viewport: "1440x1100"
+    },
+    {
+      ...base,
+      id: "evidence:screenshot:ideas-mobile",
+      source: { ...base.source, ref: "evidence/director-dashboard/ideas-mobile.png" },
+      summary: "Idea Inbox mobile screenshot evidence.",
+      viewport: "390x1100"
+    }
+  ];
+}
+
 function renderError(error) {
   els.fixtureStatus.textContent = "Fixture unavailable";
   els.operatorSummary.textContent = "Dashboard data could not be loaded.";
@@ -211,12 +377,16 @@ function applyFocusMode() {
   if (focus === "operator") {
     document.body.classList.add("focus-operator");
   }
+  if (focus === "evidence") {
+    document.body.classList.add("focus-evidence");
+  }
 }
 
 function setupOperatorLane(state) {
   restoreOperatorThread();
   restoreOperatorDecisions();
-  renderDecisions([...operatorDecisions, ...state.decisions]);
+  allDecisions = [...operatorDecisions, ...state.decisions];
+  renderDecisions(allDecisions);
   if (!operatorThread.length) {
     operatorThread = [buildOperatorExchange("Summarise current project state and blockers.", state)];
   }
@@ -232,7 +402,8 @@ function setupOperatorLane(state) {
     if (exchange.requestType === "approval") {
       operatorDecisions.unshift(buildOperatorDecision(exchange, state));
       persistOperatorDecisions();
-      renderDecisions([...operatorDecisions, ...state.decisions]);
+      allDecisions = [...operatorDecisions, ...state.decisions];
+      renderDecisions(allDecisions);
     }
     persistOperatorThread();
     renderOperatorThread();

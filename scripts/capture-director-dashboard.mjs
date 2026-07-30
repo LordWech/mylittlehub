@@ -28,6 +28,8 @@ try {
   await capture("operator-mobile", "390,1100", "/?focus=operator");
   await capture("ideas-desktop", "1440,1100", "/?focus=ideas");
   await capture("ideas-mobile", "390,1100", "/?focus=ideas");
+  await capture("evidence-desktop", "1440,1100", "/?focus=evidence");
+  await capture("evidence-mobile", "390,1100", "/?focus=evidence");
   console.log(`director dashboard screenshots: ${path.relative(root, evidenceDir)}`);
 } finally {
   server.kill("SIGTERM");

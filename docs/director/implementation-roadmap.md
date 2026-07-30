@@ -100,9 +100,9 @@ Scope:
 
 Acceptance criteria:
 
-- Evidence can be filtered by project, package, type, and decision.
-- Every decision records date, options, selected path, and effect.
-- Screenshots render with viewport/browser metadata.
+- [x] Evidence can be filtered by project, package, and type.
+- [x] Every decision records date, options, selected path, and effect.
+- [x] Screenshots render with viewport/browser metadata.
 
 ## Package DCC-006 - Guardrail Automation
 

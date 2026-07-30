@@ -38,6 +38,25 @@ test("dashboard supports DCC-004 operator lane and focused evidence capture", ()
   assert.match(css, /\.focus-operator/);
 });
 
+test("dashboard supports DCC-005 evidence gallery and decision register", () => {
+  assert.match(html, /id="evidence-project-filter"/);
+  assert.match(html, /id="evidence-package-filter"/);
+  assert.match(html, /id="evidence-type-filter"/);
+  assert.match(html, /id="evidence-inspector"/);
+  assert.match(html, /id="decision-status-filter"/);
+  assert.match(app, /buildScreenshotEvidence/);
+  assert.match(app, /renderEvidenceInspector/);
+  assert.match(css, /\.evidence-layout/);
+  assert.match(css, /\.decision-ledger/);
+});
+
+test("evidence gallery supports screenshot metadata and focused capture", () => {
+  assert.match(app, /Chrome headless/);
+  assert.match(app, /viewport/);
+  assert.match(app, /focus.*evidence/s);
+  assert.match(css, /\.focus-evidence/);
+});
+
 test("operator lane refuses unsafe commands and records local approvals", () => {
   assert.match(app, /status: unsafe \? "refused" : "prepared"/);
   assert.match(app, /skip planning, review, approval, or release gates/);

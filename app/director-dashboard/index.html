@@ -239,20 +239,54 @@
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Evidence Gallery</p>
-                <h3 id="evidence-heading">Latest Evidence</h3>
+                <h3 id="evidence-heading">Evidence Inspector</h3>
               </div>
+              <span class="pill" id="evidence-count">0 records</span>
             </div>
-            <div id="evidence-list" class="stack-list"></div>
+
+            <div class="filter-row" aria-label="Evidence filters">
+              <label>
+                Project
+                <select id="evidence-project-filter"></select>
+              </label>
+              <label>
+                Package
+                <select id="evidence-package-filter"></select>
+              </label>
+              <label>
+                Type
+                <select id="evidence-type-filter"></select>
+              </label>
+            </div>
+
+            <div class="evidence-layout">
+              <div id="evidence-list" class="stack-list evidence-list"></div>
+              <article id="evidence-inspector" class="evidence-inspector" aria-live="polite">
+                <p class="eyebrow">Selected Evidence</p>
+                <h4>Select a record</h4>
+                <p>Choose command, review, decision, or screenshot evidence to inspect details.</p>
+              </article>
+            </div>
           </article>
 
           <article class="panel" id="decisions" aria-labelledby="decisions-heading">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Founder Register</p>
-                <h3 id="decisions-heading">Decision Queue</h3>
+                <h3 id="decisions-heading">Decision Register</h3>
               </div>
             </div>
-            <div id="decision-list" class="stack-list"></div>
+            <div class="filter-row decision-filter-row" aria-label="Decision filters">
+              <label>
+                Status
+                <select id="decision-status-filter">
+                  <option value="all">All decisions</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                </select>
+              </label>
+            </div>
+            <div id="decision-list" class="decision-ledger"></div>
           </article>
         </section>
       </main>

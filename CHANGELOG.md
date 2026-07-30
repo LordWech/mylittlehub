@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.5 - 2026-07-30
+
+- Implemented `DCC-005` Evidence Gallery and Decision Register.
+- Added project/package/type evidence filters, selected evidence inspection,
+  screenshot metadata rendering, and focused evidence screenshots.
+- Added decision status filtering for pending versus approved founder records.
+
 ## v0.3.4 - 2026-07-30
 
 - Implemented `DCC-004` as a local Codex Operator Lane.
