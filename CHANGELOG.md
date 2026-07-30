@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.11 - 2026-07-30
+
+- Added the tiny PR/webhook drill to the runbook.
+- Documented Multica PR snapshot hydration troubleshooting.
+- Documented stale GitHub App installation mappings as a cause of
+  `checks_total=0` when GitHub Actions and webhook delivery are both green.
+
 ## v0.3.10 - 2026-07-30
 
 - Added manual `workflow_dispatch` support to the GitHub Actions verification

@@ -165,6 +165,12 @@ pieces of evidence before proceeding:
 If all three are true, treat the gap as a Multica PR snapshot hydration problem,
 not as a GitHub Actions problem.
 
+If Multica backend logs show `github installation token: unexpected status 404`,
+check for a stale workspace-to-installation mapping. A workspace can keep an old
+GitHub App installation ID after a new app or installation is added. Reconnect
+the workspace to the active GitHub App installation, then rerun the PR check so
+GitHub sends a fresh `check_suite` event.
+
 If GitHub Actions creates a failed run with no step logs, inspect the run
 annotation. GitHub may block jobs before runner startup when account payments
 have failed or the account spending limit needs to be increased. That is an
