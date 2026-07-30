@@ -1,4 +1,5 @@
 const fixtureUrl = "../../fixtures/director/sample-project-state.json";
+const draftKey = "mylittlehub.director.ideaDraft";
 
 const els = {
   fixtureStatus: document.querySelector("#fixture-status"),
@@ -15,8 +16,17 @@ const els = {
   guardrails: document.querySelector("#guardrail-list"),
   evidence: document.querySelector("#evidence-list"),
   decisions: document.querySelector("#decision-list"),
+  ideaForm: document.querySelector("#idea-form"),
+  ideaProject: document.querySelector("#idea-project"),
+  ideaStatus: document.querySelector("#idea-status"),
+  planningPreview: document.querySelector("#planning-preview-output"),
+  saveDraft: document.querySelector("#save-draft"),
+  exportPackage: document.querySelector("#export-package"),
   emptyTemplate: document.querySelector("#empty-state-template")
 };
+
+let dashboardState = null;
+let currentPlanningPackage = null;
 
 loadDashboard();
 
@@ -35,6 +45,7 @@ async function loadDashboard() {
 }
 
 function renderDashboard(state) {
+  dashboardState = state;
   els.fixtureStatus.textContent = "Fixture loaded";
   els.statusDot.classList.add("ready");
   els.operatorSummary.textContent = state.projects[0]?.nextSafeAction ?? "No safe action available.";
@@ -49,6 +60,8 @@ function renderDashboard(state) {
   renderGuardrails(state);
   renderEvidence(state.evidence);
   renderDecisions(state.decisions);
+  setupIdeaLauncher(state);
+  applyFocusMode();
 }
 
 function renderProjects(projects) {
@@ -179,6 +192,148 @@ function renderError(error) {
   }
 }
 
+function applyFocusMode() {
+  const focus = new URLSearchParams(location.search).get("focus");
+  if (focus === "ideas") {
+    document.body.classList.add("focus-ideas");
+  }
+}
+
+function setupIdeaLauncher(state) {
+  renderProjectOptions(state.projects);
+  restoreDraft();
+  updatePlanningPreview();
+
+  els.ideaForm.addEventListener("input", updatePlanningPreview);
+  els.ideaForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!els.ideaForm.reportValidity()) return;
+    currentPlanningPackage = buildPlanningPackage();
+    els.ideaStatus.textContent = "Planning package preview prepared. No build work has started.";
+    renderPlanningPackage(currentPlanningPackage);
+  });
+
+  els.saveDraft.addEventListener("click", () => {
+    localStorage.setItem(draftKey, JSON.stringify(readIdeaForm()));
+    els.ideaStatus.textContent = "Draft saved locally in this browser.";
+  });
+
+  els.exportPackage.addEventListener("click", () => {
+    if (!els.ideaForm.reportValidity()) return;
+    const pkg = currentPlanningPackage ?? buildPlanningPackage();
+    exportJson(pkg, `${slugify(pkg.title)}.planning-package.json`);
+    els.ideaStatus.textContent = "Planning package exported as JSON for review or handoff.";
+  });
+}
+
+function renderProjectOptions(projects) {
+  els.ideaProject.replaceChildren();
+  for (const project of projects) {
+    const option = document.createElement("option");
+    option.value = project.id;
+    option.textContent = project.name;
+    els.ideaProject.appendChild(option);
+  }
+}
+
+function restoreDraft() {
+  const draft = localStorage.getItem(draftKey);
+  if (!draft) return;
+
+  try {
+    const parsed = JSON.parse(draft);
+    for (const [key, value] of Object.entries(parsed)) {
+      const input = els.ideaForm.elements.namedItem(key);
+      if (!input) continue;
+      if (input.type === "checkbox") input.checked = value === true;
+      else if (typeof value === "string") input.value = value;
+    }
+    els.ideaStatus.textContent = "Local draft restored.";
+  } catch {
+    localStorage.removeItem(draftKey);
+  }
+}
+
+function updatePlanningPreview() {
+  currentPlanningPackage = buildPlanningPackage();
+  renderPlanningPackage(currentPlanningPackage);
+}
+
+function buildPlanningPackage() {
+  const idea = readIdeaForm();
+  const targetProject = findById(dashboardState?.projects ?? [], idea.project);
+  const packageId = `planning:${slugify(idea.title)}`;
+
+  return {
+    type: "planning_package_preview",
+    status: "draft",
+    id: packageId,
+    title: idea.title,
+    targetProjectId: targetProject?.id ?? idea.project,
+    targetProjectName: targetProject?.name ?? "Unassigned project",
+    scope: [
+      "Run Planning Council deliberation.",
+      "Research feasibility, user value, constraints, and alternatives.",
+      "Produce founder-readable product, design, technical, security, and roadmap documents."
+    ],
+    outOfScope: [
+      "No implementation package may start from this raw idea.",
+      "No GitHub branch, pull request, or Multica issue is created by this preview.",
+      "No release or deployment action is allowed."
+    ],
+    agents: [
+      "Product Strategy Lead",
+      "Research Analyst",
+      "Design Lead",
+      "Technical Architect",
+      "Security Reviewer",
+      "Contrarian Reviewer"
+    ],
+    acceptanceCriteria: [
+      "Problem, target users, and success criteria are stated in plain English.",
+      "At least two alternatives are considered with explicit tradeoffs.",
+      "Risks, security concerns, open questions, and founder decisions are recorded.",
+      "Implementation roadmap is split into bounded packages after founder approval."
+    ],
+    requiredFounderApproval: true,
+    idea: {
+      problem: idea.problem,
+      users: idea.users,
+      context: splitLines(idea.context)
+    }
+  };
+}
+
+function readIdeaForm() {
+  const formData = new FormData(els.ideaForm);
+  return {
+    title: normalizeField(formData.get("title"), "Untitled idea"),
+    project: normalizeField(formData.get("project"), dashboardState?.projects[0]?.id ?? "project:unassigned"),
+    problem: normalizeField(formData.get("problem"), "No problem statement provided."),
+    users: normalizeField(formData.get("users"), "Users not specified."),
+    context: normalizeField(formData.get("context"), "No context references provided."),
+    confirmed: formData.get("confirmed") === "on"
+  };
+}
+
+function renderPlanningPackage(pkg) {
+  els.planningPreview.textContent = JSON.stringify(pkg, null, 2);
+}
+
+function exportJson(value, filename) {
+  const blob = new Blob([`${JSON.stringify(value, null, 2)}\n`], {
+    type: "application/json"
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 function recordCard() {
   const article = document.createElement("article");
   article.className = "record-card";
@@ -204,6 +359,26 @@ function formatDate(value) {
     hour: "2-digit",
     minute: "2-digit"
   }).format(new Date(value));
+}
+
+function normalizeField(value, fallback) {
+  const text = String(value ?? "").trim();
+  return text || fallback;
+}
+
+function splitLines(value) {
+  return String(value)
+    .split(/\n|,/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function slugify(value) {
+  return String(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 72) || "untitled-idea";
 }
 
 function escapeHtml(value) {

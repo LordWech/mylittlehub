@@ -19,6 +19,7 @@
 
         <nav class="nav-list" aria-label="Dashboard sections">
           <a href="#programme" aria-current="page">Programme</a>
+          <a href="#ideas">Ideas</a>
           <a href="#packages">Packages</a>
           <a href="#evidence">Evidence</a>
           <a href="#decisions">Decisions</a>
@@ -64,6 +65,84 @@
             <p>Approvals</p>
             <strong id="metric-approvals">0</strong>
           </article>
+        </section>
+
+        <section class="panel idea-panel" id="ideas" aria-labelledby="ideas-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Idea Inbox</p>
+              <h3 id="ideas-heading">Planning Launcher</h3>
+            </div>
+            <span class="pill planned">Planning only</span>
+          </div>
+
+          <div class="idea-grid">
+            <form id="idea-form" class="idea-form">
+              <label>
+                Idea name
+                <input
+                  id="idea-title"
+                  name="title"
+                  type="text"
+                  value="School fee reminder assistant"
+                  autocomplete="off"
+                  required
+                />
+              </label>
+
+              <label>
+                Target project
+                <select id="idea-project" name="project" required></select>
+              </label>
+
+              <label>
+                Problem to solve
+                <textarea id="idea-problem" name="problem" rows="4" required>Parents miss payment dates because reminders are inconsistent across WhatsApp, SMS, and school notices.</textarea>
+              </label>
+
+              <label>
+                Expected users
+                <input
+                  id="idea-users"
+                  name="users"
+                  type="text"
+                  value="Founder, bursar, parents, school admins"
+                  required
+                />
+              </label>
+
+              <label>
+                Context references
+                <textarea id="idea-context" name="context" rows="3">Existing SchoolOS finance plans, Ghana payment gateway notes, WhatsApp-first communication rule.</textarea>
+              </label>
+
+              <label class="check-row">
+                <input id="planning-confirmation" name="confirmed" type="checkbox" required />
+                <span>I confirm this creates a planning package preview only.</span>
+              </label>
+
+              <div class="form-actions">
+                <button class="secondary-action" type="button" id="save-draft">Save Draft</button>
+                <button class="primary-action" type="submit">Preview Planning Package</button>
+              </div>
+
+              <p class="form-note" id="idea-status" aria-live="polite">
+                Raw ideas create planning packages only. Build packages remain locked
+                until founder approval.
+              </p>
+            </form>
+
+            <article class="planning-preview" aria-labelledby="preview-heading">
+              <div class="preview-header">
+                <p class="eyebrow">Package Preview</p>
+                <h4 id="preview-heading">Planning Council Intake</h4>
+              </div>
+              <pre id="planning-preview-output">Load fixture to prepare preview.</pre>
+              <button class="secondary-action" type="button" id="export-package">
+                Export JSON
+              </button>
+            </article>
+          </div>
         </section>
 
         <section class="panel" aria-labelledby="project-heading">

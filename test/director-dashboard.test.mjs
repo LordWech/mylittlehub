@@ -8,10 +8,10 @@ const html = fs.readFileSync(path.join(root, "app/director-dashboard/index.html"
 const app = fs.readFileSync(path.join(root, "app/director-dashboard/app.js"), "utf8");
 const css = fs.readFileSync(path.join(root, "app/director-dashboard/styles.css"), "utf8");
 
-test("dashboard is read-only and fixture-backed", () => {
+test("dashboard avoids external mutations and remains fixture-backed", () => {
   assert.match(app, /sample-project-state\.json/);
   assert.doesNotMatch(app, /\bPOST\b|\bPUT\b|\bPATCH\b|\bDELETE\b/);
-  assert.doesNotMatch(html, /<form\b/i);
+  assert.doesNotMatch(app, /fetch\([^)]*method/i);
 });
 
 test("dashboard exposes DCC-002 required sections", () => {
@@ -23,6 +23,26 @@ test("dashboard exposes DCC-002 required sections", () => {
 test("dashboard root preview uses absolute asset URLs", () => {
   assert.match(html, /href="\/app\/director-dashboard\/styles\.css"/);
   assert.match(html, /src="\/app\/director-dashboard\/app\.js"/);
+});
+
+test("dashboard supports focused Idea Inbox evidence capture", () => {
+  assert.match(app, /focus.*ideas/s);
+  assert.match(css, /\.focus-ideas/);
+});
+
+test("dashboard exposes DCC-003 idea inbox and planning launcher", () => {
+  assert.match(html, /id="ideas"/);
+  assert.match(html, /id="idea-form"/);
+  assert.match(html, /id="planning-preview-output"/);
+  assert.match(app, /planning_package_preview/);
+  assert.match(app, /No implementation package may start from this raw idea/);
+});
+
+test("planning launcher only exports local JSON", () => {
+  assert.match(app, /localStorage\.setItem/);
+  assert.match(app, /URL\.createObjectURL/);
+  assert.match(html, /I confirm this creates a planning package preview only/);
+  assert.doesNotMatch(app, /api\.github\.com|fetch\(["'`]https?:/i);
 });
 
 test("dashboard includes empty and error states", () => {

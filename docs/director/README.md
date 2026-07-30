@@ -76,3 +76,26 @@ npm run dev:director
 ```
 
 Then open `http://127.0.0.1:4173/`.
+
+Capture visual evidence with:
+
+```bash
+npm run capture:director
+```
+
+This writes programme and Idea Inbox screenshots to
+`evidence/director-dashboard/`.
+
+## Idea Inbox Preview
+
+`DCC-003` adds a local planning launcher inside the dashboard. It can:
+
+- capture an idea, target project, user group, problem statement, and context
+  references
+- preview the Planning Council package that should be reviewed before work
+  starts
+- save the draft in the browser
+- export the preview as JSON for a future Multica/GitHub handoff
+
+It deliberately does not create a branch, PR, Multica issue, release, or
+implementation package.

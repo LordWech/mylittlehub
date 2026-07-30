@@ -36,8 +36,18 @@ body {
 }
 
 button,
-a {
+a,
+input,
+select,
+textarea {
   font: inherit;
+}
+
+input,
+select,
+textarea,
+button {
+  color: inherit;
 }
 
 .app-shell {
@@ -235,11 +245,13 @@ main {
 .panel {
   padding: 24px;
   margin-bottom: 20px;
+  overflow: hidden;
 }
 
 .panel-heading {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -248,6 +260,181 @@ main {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: 20px;
+}
+
+.idea-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 20px;
+  min-width: 0;
+}
+
+.idea-panel {
+  min-width: 0;
+  scroll-margin-top: 24px;
+}
+
+.focus-ideas .app-shell {
+  grid-template-columns: 1fr;
+}
+
+.focus-ideas main {
+  overflow: hidden;
+}
+
+.focus-ideas .idea-panel {
+  width: calc(100dvw - 68px);
+  max-width: calc(100dvw - 68px);
+}
+
+.focus-ideas .sidebar,
+.focus-ideas .hero,
+.focus-ideas .metrics-grid,
+.focus-ideas main > .panel:not(.idea-panel),
+.focus-ideas .split-grid {
+  display: none;
+}
+
+.idea-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.idea-form label {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.idea-form .check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  color: var(--ink);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.check-row input {
+  flex: 0 0 18px;
+  width: 18px;
+  margin-top: 1px;
+  aspect-ratio: 1;
+  accent-color: var(--accent);
+}
+
+.check-row span {
+  min-width: 0;
+}
+
+.idea-form input:not([type="checkbox"]),
+.idea-form select,
+.idea-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel-soft);
+  padding: 12px 14px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.idea-form textarea {
+  min-height: 104px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.idea-form input:focus,
+.idea-form select:focus,
+.idea-form textarea:focus,
+.primary-action:focus-visible,
+.secondary-action:focus-visible {
+  outline: 3px solid rgba(207, 93, 47, 0.28);
+  outline-offset: 2px;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.primary-action,
+.secondary-action {
+  min-height: 42px;
+  max-width: 100%;
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 800;
+  white-space: normal;
+}
+
+.primary-action {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fffdfa;
+}
+
+.secondary-action {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.form-note {
+  margin-bottom: 0;
+  color: var(--muted);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.planning-preview {
+  display: grid;
+  grid-template-rows: auto minmax(360px, 1fr) auto;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #151411;
+  color: #fffdfa;
+}
+
+.planning-preview h4 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.planning-preview .eyebrow {
+  color: var(--sidebar-muted);
+}
+
+.planning-preview pre {
+  min-width: 0;
+  margin: 0;
+  overflow: auto;
+  border: 1px solid rgba(255, 253, 250, 0.13);
+  border-radius: var(--radius-sm);
+  background: #211f1a;
+  padding: 16px;
+  color: #efe8dc;
+  font-size: 13px;
+  line-height: 1.55;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.planning-preview .secondary-action {
+  justify-self: start;
+  border-color: rgba(255, 253, 250, 0.2);
+  background: #fffdfa;
 }
 
 .project-list,
@@ -365,7 +552,8 @@ main {
   }
 
   .metrics-grid,
-  .split-grid {
+  .split-grid,
+  .idea-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -382,6 +570,7 @@ main {
   .nav-list,
   .metrics-grid,
   .split-grid,
+  .idea-grid,
   .meta-grid {
     grid-template-columns: 1fr;
   }
@@ -396,5 +585,20 @@ main {
     font-size: 38px;
     line-height: 1.05;
     text-wrap: auto;
+  }
+
+  .form-actions > button {
+    flex: 1 1 100%;
+  }
+
+  .planning-preview {
+    padding: 16px;
+  }
+
+  .focus-ideas .idea-panel {
+    width: 310px;
+    max-width: calc(100dvw - 80px);
+    margin-inline: auto;
+    padding: 16px;
   }
 }

@@ -62,10 +62,10 @@ Scope:
 
 Acceptance criteria:
 
-- Idea can be saved as structured data.
-- Package preview includes scope, out-of-scope, agents, and acceptance criteria.
-- Starting planning requires explicit confirmation.
-- No implementation package can be started from a raw idea.
+- [x] Idea can be saved as structured data.
+- [x] Package preview includes scope, out-of-scope, agents, and acceptance criteria.
+- [x] Starting planning requires explicit confirmation.
+- [x] No implementation package can be started from a raw idea.
 
 ## Package DCC-004 - Codex Operator Lane
 

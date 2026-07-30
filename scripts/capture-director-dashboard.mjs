@@ -22,22 +22,25 @@ const server = spawn(process.execPath, ["scripts/serve-director-dashboard.mjs", 
 
 try {
   await waitForServer(port);
-  await capture("desktop", "1440,1100");
-  await capture("mobile", "390,1100");
+  await capture("desktop", "1440,1100", "/");
+  await capture("mobile", "390,1100", "/");
+  await capture("ideas-desktop", "1440,1100", "/?focus=ideas");
+  await capture("ideas-mobile", "390,1100", "/?focus=ideas");
   console.log(`director dashboard screenshots: ${path.relative(root, evidenceDir)}`);
 } finally {
   server.kill("SIGTERM");
 }
 
-async function capture(name, size) {
+async function capture(name, size, pagePath) {
   const output = path.join(evidenceDir, `${name}.png`);
   await run(chromePath, [
     "--headless=new",
     "--disable-gpu",
     "--hide-scrollbars",
+    "--virtual-time-budget=1000",
     `--window-size=${size}`,
     `--screenshot=${output}`,
-    `http://127.0.0.1:${port}/`
+    `http://127.0.0.1:${port}${pagePath}`
   ]);
 }
 

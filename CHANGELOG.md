@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.3 - 2026-07-30
+
+- Implemented `DCC-003` as a local Director Idea Inbox and Planning Launcher.
+- Added planning package preview, local draft save, and JSON export without
+  external Multica/GitHub mutation.
+- Added tests proving raw ideas can only produce planning-package previews, not
+  implementation starts.
+
 ## v0.3.2 - 2026-07-30
 
 - Implemented `DCC-002` as a read-only Director Control Center dashboard.
