@@ -64,4 +64,5 @@ Deferred:
 - [Product Spec](product-spec.md)
 - [Codex Operator Contract](codex-operator-contract.md)
 - [Feature Modules](feature-modules.md)
+- [Data Contracts](contracts.md)
 - [Implementation Roadmap](implementation-roadmap.md)

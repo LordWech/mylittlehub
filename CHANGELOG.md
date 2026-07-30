@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.3.1 - 2026-07-30
+
+- Implemented `DCC-001` Director Control Center data contracts.
+- Added JSON Schema, sample project-state fixture, contract validator, and
+  Node tests.
+- Modeled exact-head approval as external review evidence and terminal-status
+  reconciliation as first-class control-center data.
+
 ## v0.3.0 - 2026-07-30
 
 - Added the Director Control Center product plan.

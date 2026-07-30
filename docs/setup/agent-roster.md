@@ -105,7 +105,7 @@ Then add role-specific skills:
 
 ## Current Sam Local Baseline
 
-As of v0.3.0, the `Sam Local` workspace uses this role-based default:
+As of v0.3.1, the `Sam Local` workspace uses this role-based default:
 
 - Claude builds frontend/UI.
 - Codex reviews Claude implementation.

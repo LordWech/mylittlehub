@@ -1,0 +1,10 @@
+{
+  "name": "mylittlehub",
+  "version": "0.3.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate:contracts": "node scripts/validate-director-contracts.mjs"
+  }
+}

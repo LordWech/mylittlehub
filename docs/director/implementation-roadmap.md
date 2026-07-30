@@ -20,11 +20,13 @@ Scope:
 
 Acceptance criteria:
 
-- Type/interface definitions exist.
-- Example JSON fixtures exist.
-- Evidence objects distinguish GitHub, Multica, local command, screenshot, and
-  founder decision evidence.
-- Exact-head approval is external evidence, not an in-repo self-hash.
+- [x] Type/interface definitions exist as JSON Schema.
+- [x] Example JSON fixtures exist.
+- [x] Evidence objects distinguish GitHub, Multica, local command, screenshot,
+  and founder decision evidence.
+- [x] Exact-head approval is external evidence, not an in-repo self-hash.
+- [x] Contract validation can be run locally with `npm run validate:contracts`
+  and `npm test`.
 
 ## Package DCC-002 - Read-Only Project Dashboard
 

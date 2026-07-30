@@ -16,7 +16,7 @@ installers. Every account-changing or credential step is intentionally explicit.
 
 ## Current Version
 
-`v0.3.0`
+`v0.3.1`
 
 ## Start Here
 
@@ -74,6 +74,7 @@ docs/
     product-spec.md
     codex-operator-contract.md
     feature-modules.md
+    contracts.md
     implementation-roadmap.md
   planning/
     planning-council.md
@@ -91,8 +92,16 @@ docs/
       IMPLEMENTATION-ROADMAP.md
       APPROVAL-DECISION.md
 scripts/
+  validate-director-contracts.mjs
   check-prereqs.sh
   check-prereqs.ps1
+schemas/
+  director-control-center.schema.json
+fixtures/
+  director/
+    sample-project-state.json
+test/
+  director-contracts.test.mjs
 VERSION
 CHANGELOG.md
 ROADMAP.md

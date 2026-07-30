@@ -1,0 +1,186 @@
+{
+  "schemaVersion": "dcc.v1",
+  "generatedAt": "2026-07-30T01:30:00Z",
+  "projects": [
+    {
+      "id": "project:still-ground",
+      "name": "Still Ground Notes",
+      "status": "planning",
+      "repositoryUrl": "https://github.com/LordWech/still-ground-notes-e2e",
+      "multicaWorkspaceId": "db783501-c652-4939-a1b2-ac9af1dea4ca",
+      "multicaProjectId": "b56c19fc-6fcd-4c7b-9de0-bad18f7d281b",
+      "currentStage": "founder decision",
+      "nextSafeAction": "Present Package 001 decision lock for approval."
+    }
+  ],
+  "packages": [
+    {
+      "id": "package:dcc-001",
+      "projectId": "project:still-ground",
+      "title": "Recovery Baseline and Decision Lock",
+      "status": "planned",
+      "stage": 1,
+      "builderAgentId": "agent:codex-implementation-planner",
+      "reviewerAgentId": "agent:claude-principal-reviewer",
+      "releaseAgentId": "agent:codex-release-engineer",
+      "multicaIssueId": "SAM-151",
+      "branch": "codex/existing-project-realignment-drill",
+      "pullRequestUrl": null,
+      "dependencies": [],
+      "acceptanceCriteria": [
+        "Founder decision records solo local-first notes or requests replanning.",
+        "Old roadmap is archived or clearly removed from active planning.",
+        "No implementation starts before approval."
+      ],
+      "requiredEvidence": [
+        "multica_comment",
+        "founder_decision",
+        "exact_head_approval"
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "id": "agent:codex-implementation-planner",
+      "name": "Codex Implementation Planner",
+      "runtime": "codex",
+      "role": "implementation planner",
+      "status": "idle",
+      "canBuild": false,
+      "canReview": false,
+      "canRelease": false
+    },
+    {
+      "id": "agent:claude-principal-reviewer",
+      "name": "Claude Principal Reviewer",
+      "runtime": "claude",
+      "role": "principal reviewer",
+      "status": "idle",
+      "canBuild": false,
+      "canReview": true,
+      "canRelease": false
+    },
+    {
+      "id": "agent:codex-release-engineer",
+      "name": "Codex Release Engineer",
+      "runtime": "codex",
+      "role": "release engineer",
+      "status": "idle",
+      "canBuild": false,
+      "canReview": false,
+      "canRelease": true
+    },
+    {
+      "id": "agent:sam-local-agency-controller",
+      "name": "Sam Local Agency Controller",
+      "runtime": "claude",
+      "role": "controller",
+      "status": "idle",
+      "canBuild": false,
+      "canReview": false,
+      "canRelease": false
+    }
+  ],
+  "evidence": [
+    {
+      "id": "evidence:sgn-plan-comment",
+      "projectId": "project:still-ground",
+      "packageId": "package:dcc-001",
+      "type": "multica_comment",
+      "source": {
+        "system": "multica",
+        "ref": "SAM-151"
+      },
+      "summary": "Revised founder-presentable recovery plan posted with no repository edits.",
+      "createdAt": "2026-07-30T01:09:35Z"
+    },
+    {
+      "id": "evidence:sgn-final-review",
+      "projectId": "project:still-ground",
+      "packageId": "package:dcc-001",
+      "type": "review",
+      "source": {
+        "system": "multica",
+        "ref": "SAM-150"
+      },
+      "summary": "Claude final review approved with conditions and satisfied cross-runtime review.",
+      "createdAt": "2026-07-30T01:06:22Z"
+    },
+    {
+      "id": "evidence:sgn-command-check",
+      "projectId": "project:still-ground",
+      "packageId": "package:dcc-001",
+      "type": "local_command",
+      "source": {
+        "system": "local",
+        "ref": "npm test"
+      },
+      "summary": "Placeholder smoke test passed; product coverage remains absent.",
+      "createdAt": "2026-07-30T00:59:30Z"
+    },
+    {
+      "id": "evidence:sgn-founder-decision-needed",
+      "projectId": "project:still-ground",
+      "packageId": "package:dcc-001",
+      "type": "founder_decision",
+      "source": {
+        "system": "director",
+        "ref": "decision:sgn-product-direction"
+      },
+      "summary": "Founder must approve solo local-first notes as canonical before implementation.",
+      "createdAt": "2026-07-30T01:09:35Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "decision:sgn-product-direction",
+      "projectId": "project:still-ground",
+      "madeAt": "2026-07-30T01:09:35Z",
+      "madeBy": "pending-founder",
+      "question": "Should Still Ground Notes be a solo local-first notes app?",
+      "selectedOption": "pending",
+      "optionsConsidered": [
+        "solo local-first notes",
+        "team analytics SaaS",
+        "replan"
+      ],
+      "effect": "Implementation remains blocked until this decision is approved."
+    }
+  ],
+  "blockers": [
+    {
+      "id": "blocker:sgn-founder-decision",
+      "projectId": "project:still-ground",
+      "packageId": "package:dcc-001",
+      "severity": "high",
+      "reason": "Founder decision is required before implementation.",
+      "requiresFounderDecision": true,
+      "createdAt": "2026-07-30T01:09:35Z"
+    }
+  ],
+  "exactHeadApprovals": [
+    {
+      "id": "approval:sgn-seed-head",
+      "projectId": "project:still-ground",
+      "packageId": "package:dcc-001",
+      "pullRequestUrl": "https://github.com/LordWech/still-ground-notes-e2e/pull/new/codex/existing-project-realignment-drill",
+      "approvedHeadSha": "1f5e51af0ae2d2eb2491ea8a4455b18b59334dc3",
+      "reviewerAgentId": "agent:claude-principal-reviewer",
+      "reviewerRuntime": "claude",
+      "approvedAt": "2026-07-30T01:06:22Z",
+      "externalEvidenceId": "evidence:sgn-final-review"
+    }
+  ],
+  "terminalStatusReconciliations": [
+    {
+      "id": "reconciliation:sam-151",
+      "projectId": "project:still-ground",
+      "issueId": "SAM-151",
+      "fromStatus": "in_review",
+      "toStatus": "done",
+      "reason": "Completed comment-only revision left issue in_review after final evidence was posted.",
+      "reconciledBy": "agent:sam-local-agency-controller",
+      "reconciledAt": "2026-07-30T01:11:41Z"
+    }
+  ]
+}
