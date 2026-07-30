@@ -125,6 +125,21 @@ For a new agency test, start with one disposable project:
 
 The system is not ready for a real project until this full drill works.
 
+## Tiny PR/Webhook Drill
+
+Use this drill after GitHub, CI, Multica, and the GitHub App are configured.
+
+1. Create a tiny documentation-only branch.
+2. Open a draft PR.
+3. Confirm GitHub Actions starts and reports a check result.
+4. Confirm the PR or webhook event appears in Multica.
+5. Confirm the Multica issue/project links to the PR or records the incoming
+   event.
+6. Close or merge the PR only after the event path is proven.
+
+This drill proves the control plane before assigning real implementation work
+to agents.
+
 ## Troubleshooting
 
 If `gh auth status` fails, run `gh auth login` and choose the GitHub account
