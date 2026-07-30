@@ -63,6 +63,32 @@ When review fails:
 
 The reviewer must not implement builder-owned fixes.
 
+## External Exact-Head Approval
+
+Exact-head approval is an external reviewer record. It must live in a Multica
+comment, GitHub review/comment, or other controller metadata, not as a
+self-updating SHA line inside the same PR.
+
+Do not require an in-repo file such as `EVIDENCE-LEDGER.md` to contain the final
+current PR head SHA as a release gate. A commit cannot contain its own final
+hash: editing the file changes the commit hash, which makes the recorded value
+stale again.
+
+Use this split:
+
+- Builder records in-repo evidence: package id, branch, PR URL, changed files,
+  test commands, screenshots/artifacts, known limitations, and implementation
+  evidence baseline.
+- Reviewer records external approval evidence: reviewer runtime, exact reviewed
+  PR head SHA, decision, commands run, screenshots/artifacts, and required
+  changes if any.
+- Release Engineer merges only when the latest PR head equals an external
+  approved-head record from an independent reviewer runtime.
+
+If a task says "update the evidence ledger to the current PR head SHA", the
+agent must check whether that edit creates a new commit. If yes, stop and report
+a workflow-template defect instead of creating another SHA-only commit.
+
 ## Merge Guard
 
 Use:

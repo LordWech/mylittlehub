@@ -68,6 +68,10 @@ each other, and produce documents for founder approval.
 - Same-runtime review is invalid.
 - A review is valid only for the exact PR head SHA reviewed.
 - If a branch changes after approval, the new head needs another check.
+- Exact-head approval must be recorded externally by the reviewer in
+  Multica/GitHub review evidence. Do not make an in-repo evidence ledger contain
+  the final current PR head SHA as a merge gate.
+- SHA-only ledger update loops are workflow defects, not normal builder fixes.
 - Reviewers must not accept work only because another agent reviewed it.
 - Builders revise and resubmit until the package meets the brief and evidence
   is credible.
@@ -96,7 +100,7 @@ Then add role-specific skills:
 
 ## Current Sam Local Baseline
 
-As of v0.2.1, the `Sam Local` workspace uses this role-based default:
+As of v0.2.2, the `Sam Local` workspace uses this role-based default:
 
 - Claude builds frontend/UI.
 - Codex reviews Claude implementation.

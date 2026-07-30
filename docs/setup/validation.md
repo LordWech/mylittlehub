@@ -46,6 +46,14 @@ The setup is ready when a tiny disposable issue proves:
 - reviewer rejects one real blocker
 - builder fixes and returns same branch
 - reviewer approves exact head
+- exact-head approval is recorded externally in Multica/GitHub review evidence,
+  not by trying to write the final PR head SHA into `EVIDENCE-LEDGER.md`
 - release engineer merges exact reviewed SHA
 - issue ends as `done`
 
+## Evidence Loop Guard
+
+The setup is not ready if agents create repeated commits whose only purpose is
+to update a ledger SHA to the previous PR head. That is a workflow-template
+defect. Fix the rule so the repo records implementation evidence while the
+reviewer records final exact-head approval externally.

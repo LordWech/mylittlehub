@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.2 - 2026-07-30
+
+- Added the external exact-head approval rule.
+- Documented that final PR head approval belongs in Multica/GitHub reviewer
+  evidence, not in an in-repo self-hash ledger line.
+- Added a validation guard for SHA-only evidence ledger remediation loops.
+
 ## v0.2.1 - 2026-07-30
 
 - Added the standard Sam Local agent roster.
